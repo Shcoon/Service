@@ -1,0 +1,1409 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RPH Gadget Service - Web System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* --- CSS TEMA PINK MODERN --- */
+        :root {
+            --pink-sidebar: #D6B8EE;
+            --pink-bg: #FFF0F5;
+            --pink-tombol: #7F4AA6;
+            --pink-hover: #4B2A64;
+            --pink-teks: #4A0E2E;
+            --pink-accent: #FF69B4;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--pink-bg);
+            color: var(--pink-teks);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* --- SIDEBAR PANEL --- */
+        .sidebar {
+            width: 260px;
+            background-color: var(--pink-sidebar);
+            padding: 30px 15px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 3px 0 15px rgba(0,0,0,0.05);
+            flex-shrink: 0;
+        }
+
+        .sidebar h2 {
+            font-size: 18px;
+            text-align: center;
+            color: var(--pink-teks);
+            font-weight: 700;
+            margin-bottom: 30px;
+            line-height: 1.4;
+        }
+
+        .menu-btn {
+            background: var(--pink-tombol);
+            color: white;
+            border: none;
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .menu-btn:hover, .menu-btn.active {
+            background-color: var(--pink-hover);
+            transform: translateX(5px);
+        }
+
+        /* --- MAIN AREA --- */
+        .main-content {
+            flex-grow: 1;
+            padding: 40px;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .container-card {
+            background: #fff;
+            padding: 30px;
+            border-radius: 15px;
+            border: 2px solid #FFB6C1;
+            box-shadow: 0 10px 25px rgba(255, 105, 180, 0.05);
+            margin-bottom: 25px;
+        }
+
+        /* --- LOADING OVERLAY --- */
+        .loading-overlay {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(255, 255, 255, 0.9);
+            font-weight: bold;
+            color: var(--pink-hover);
+            font-size: 20px;
+            z-index: 100;
+        }
+
+        h3 {
+            color: var(--pink-teks);
+            margin-top: 0;
+            margin-bottom: 20px;
+            font-size: 22px;
+            border-left: 5px solid var(--pink-accent);
+            padding-left: 10px;
+        }
+
+        /* --- FORM ELEMENTS --- */
+        .form-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .form-group {
+            flex: 1;
+            min-width: 200px;
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--pink-teks);
+        }
+
+        input[type="text"], input[type="number"], select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #FFC0CB;
+            border-radius: 8px;
+            font-size: 14px;
+            background-color: #FFF0F5;
+            color: #333;
+            font-family: inherit;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--pink-accent);
+            outline: none;
+            background-color: #fff;
+        }
+
+        button.action-btn {
+            background: linear-gradient(45deg, #FF69B4, #FF1493);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button.action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 20, 147, 0.3);
+        }
+
+        /* --- DASHBOARD BOXES --- */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .dashboard-box {
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.02);
+            color: var(--pink-teks);
+        }
+
+        .box-omset { background-color: #FFE4E1; }
+        .box-dompet { background-color: #DFF0D8; border: 2px solid #2E8B57; }
+        .box-stok { background-color: #F2DEDE; }
+
+        /* --- TABLES --- */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            background: white;
+        }
+
+        th {
+            background-color: #FFE4E1;
+            color: var(--pink-teks);
+            font-weight: bold;
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        td {
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            font-size: 13px;
+        }
+
+        /* --- MODAL BOX (Popup Baru) --- */
+        .modal-popup {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 105;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 450px;
+            border: 2px solid var(--pink-accent);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        /* --- UTILS --- */
+        .btn-sm-danger {
+            background-color: #ffcccc;
+            color: red;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .btn-sm-danger:hover { background-color: #ffb3b3; }
+        .badge-proses { background-color: #FFF0F5; color: #7F4AA6; padding: 4px 8px; border-radius: 5px; font-weight: bold; }
+        .badge-selesai { background-color: #DFF0D8; color: #006400; padding: 4px 8px; border-radius: 5px; font-weight: bold; }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+<div class="loading-overlay" id="loadingOverlay">Memuat Data dari Google Sheets... 💖</div>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <h2>RPH GADGET<br>SERVICE SYSTEMS</h2>
+    <button class="menu-btn active" onclick="switchView('dashboardView')">📊 Dashboard Utama</button>
+    <button class="menu-btn" onclick="switchView('dompetView')">💼 Dompet Perusahaan</button>
+    <button class="menu-btn" onclick="switchView('stokView')">📦 Manajemen Stok</button>
+    <button class="menu-btn" onclick="switchView('terimaView')">📥 Terima Unit Baru</button>
+    <button class="menu-btn" onclick="switchView('prosesView')">🛠️ Proses & Kasir</button>
+    <button class="menu-btn" onclick="switchView('historiView')">📜 Histori Transaksi</button>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="main-content">
+
+    <!-- 1. VIEW DASHBOARD -->
+    <div id="dashboardView" class="view-panel">
+        <div class="container-card">
+            <h3>📊 Analisis Keuangan & Laba Rugi</h3>
+            <div class="dashboard-grid">
+                <div class="dashboard-box box-omset">
+                    <div style="font-weight: 600; font-size: 12px;">TOTAL OMSET KOTOR</div>
+                    <div style="font-size: 24px; font-weight: 700; margin: 10px 0;" id="dashOmset">Rp 0</div>
+                </div>
+                <div class="dashboard-box box-dompet">
+                    <div style="font-weight: bold; font-size: 13px; color: green;">💼 SALDO RIIL PERUSAHAAN</div>
+                    <div style="font-size: 26px; font-weight: bold; color: #006400; margin: 10px 0;" id="dashSaldo">Rp 0</div>
+                    <hr style="border: 0; border-top: 1px solid #ccc; margin: 10px 0;">
+                    <div style="font-size: 11px; line-height: 1.6;">
+                        📈 Akumulasi Jatah (70%): <strong id="dashJatahPerusahaan">Rp 0</strong><br>
+                        📉 Total Belanja/Modal: <strong id="dashTotalBelanja" style="color: #8B0000;">Rp 0</strong><br>
+                        👤 Gaji Pribadi (30%): <strong id="dashDanaPribadi" style="color: #4682B4;">Rp 0</strong>
+                    </div>
+                </div>
+                <div class="dashboard-box box-stok">
+                    <div style="font-weight: 600; font-size: 12px; color: red;">ANTREAN AKTIF / GUDANG</div>
+                    <div style="font-size: 20px; font-weight: bold; color: red; margin: 10px 0;" id="dashAntrean">0 Antrean / 0 Pcs</div>
+                </div>
+            </div>
+
+            <h4 style="margin-top: 30px; color: var(--pink-teks);">📅 Pemasukan Laba Harian (Bagi Hasil 70:30)</h4>
+            <div style="overflow-x: auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Tanggal</th>
+                            <th>Total Laba Bersih</th>
+                            <th>🏢 Jatah Perusahaan (70%)</th>
+                            <th>👤 Jatah Pribadi (30%)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tblLabaHarian">
+                        <!-- Render via JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. VIEW DOMPET PERUSAHAAN -->
+    <div id="dompetView" class="view-panel hidden">
+        <div class="container-card">
+            <h3>💼 Dompet & Belanja Suku Cadang Terintegrasi</h3>
+            <div class="dashboard-box box-dompet" style="max-width: 400px; text-align: center; margin-bottom: 25px;">
+                <div style="font-weight: bold; color: green;">UANG CASH PERUSAHAAN SIAP PAKAI</div>
+                <div style="font-size: 26px; font-weight: bold; color: #006400; margin-top: 10px;" id="dompetSaldo">Rp 0</div>
+            </div>
+
+            <h4>🛒 Pembelian Suku Cadang / Biaya Operasional</h4>
+            <form id="formBelanja" onsubmit="handleBelanja(event)">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Pilih Alokasi Barang</label>
+                        <select id="belanjaBahanId" onchange="toggleFormBelanjaKeterangan()" required>
+                            <option value="bukan_part">[Bukan Suku Cadang] Biaya Lain/Alat Kerja</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Keterangan / Detail Alat</label>
+                        <input type="text" id="belanjaKeterangan" placeholder="Catatan tambahan">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Jumlah Beli (Qty)</label>
+                        <input type="number" id="belanjaQty" value="1" min="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Total Pengeluaran (Rp)</label>
+                        <input type="number" id="belanjaNominal" placeholder="Contoh: 500000" required>
+                    </div>
+                </div>
+                <button class="action-btn" type="submit">💸 Ambil & Catat Kas</button>
+            </form>
+        </div>
+
+        <div class="container-card">
+            <h4>📜 Buku Log Riwayat Pengeluaran Kas</h4>
+            <div style="overflow-x: auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID Log</th>
+                            <th>Waktu Transaksi</th>
+                            <th>Keperluan Alokasi Kas</th>
+                            <th>Nominal Keluar</th>
+                            <th>Tindakan</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tblPengeluaranLog">
+                        <!-- Render via JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. VIEW MANAJEMEN STOK -->
+    <div id="stokView" class="view-panel hidden">
+        <div class="container-card">
+            <h3>📦 Gudang & Suku Cadang Terintegrasi</h3>
+            <form id="formBahan" onsubmit="handleSimpanBahan(event)">
+                <input type="hidden" id="bahanId">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Nama Suku Cadang</label>
+                        <input type="text" id="bahanNama" placeholder="LCD iPhone X" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Stok Sekarang</label>
+                        <input type="number" id="bahanStok" value="0" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Harga Beli Standar (Rp)</label>
+                        <input type="number" id="bahanHargaBeli" oninput="autoCalculateMarkup()" placeholder="Ketik harga beli..." required>
+                    </div>
+                    <div class="form-group">
+                        <label>Harga Jual Toko (Rp)</label>
+                        <input type="number" id="bahanHargaJual" placeholder="Otomatis markup 50%" required>
+                    </div>
+                </div>
+                <p style="font-size: 11px; color: gray; margin-bottom: 20px;">
+                    💡 Tips: Kolom Harga Jual otomatis terisi +50% dari Harga Beli. Anda tetap bisa mengubahnya manual jika diperlukan.
+                </p>
+                <button class="action-btn" type="submit" id="btnSimpanBahan">➕ Daftarkan Nama Part Baru</button>
+                <button class="action-btn hidden" type="button" id="btnBatalEditBahan" style="background: gray;" onclick="resetFormBahan()">🔄 Batal</button>
+            </form>
+        </div>
+
+        <div class="container-card">
+            <h4>📋 Daftar Suku Cadang Terdaftar di Gudang (Klik Nama Untuk Edit)</h4>
+            <div style="overflow-x: auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nama Komponen</th>
+                            <th>Stok Sedia</th>
+                            <th>Harga Beli Terakhir</th>
+                            <th>Harga Jual Toko</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tblGudangBahan">
+                        <!-- Render via JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. VIEW TERIMA UNIT BARU -->
+    <div id="terimaView" class="view-panel hidden">
+        <div class="container-card">
+            <h3>📥 Penerimaan Unit Servis / Proyek Coding Baru</h3>
+            <form id="formService" onsubmit="handleTerimaService(event)">
+                <div class="form-group">
+                    <label>Nama Lengkap Klien / Pelanggan</label>
+                    <input type="text" id="servCust" placeholder="Budi Santoso" required>
+                </div>
+                <div class="form-group">
+                    <label>Detail Unit (HP/Laptop) ATAU Nama Aplikasi/Sistem</label>
+                    <input type="text" id="servUnit" placeholder="Asus ROG" required>
+                </div>
+                <div class="form-group">
+                    <label>Deskripsi Keluhan ATAU Spesifikasi & Fitur Aplikasi</label>
+                    <textarea id="servKeluhan" placeholder="Contoh: LCD Bergaris..." required></textarea>
+                </div>
+                <button class="action-btn" type="submit">💾 Daftarkan Servis / Proyek</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 5. VIEW PROSES & KASIR (UPGRADED 🚀) -->
+    <div id="prosesView" class="view-panel hidden">
+        <div class="container-card">
+            <h3>🛠️ Penanganan Teknisi & Kasir Pembayaran</h3>
+            <div class="form-group">
+                <label>Pilih Antrean Pekerjaan Aktif</label>
+                <select id="prosesServiceId" onchange="loadDetailPekerjaanAktif()">
+                    <!-- Render via JS -->
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label>📄 Kategori Layanan Kerja Jasa (Untuk Nota)</label>
+                <select id="prosesKategori" onchange="toggleTampilanKategoriKasir()">
+                    <option value="Jasa Servis">Jasa Servis (Hardware/Gadget)</option>
+                    <option value="Jasa Pembuatan Codingan">Jasa Pembuatan Codingan (Software)</option>
+                </select>
+            </div>
+
+            <!-- Bagian Suku Cadang (Akan Tersembunyi Otomatis Jika Memilih Jasa Codingan) -->
+            <div id="wrapperSukuCadang" class="container-card" style="background-color: #FFF0F5; border: 1px dashed var(--pink-accent);">
+                <h4 style="font-size: 15px; margin-bottom: 10px;">🛠️ Gunakan Suku Cadang untuk Servis ini</h4>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Suku Cadang Gudang</label>
+                        <select id="prosesBahanId" onchange="validasiStokKasir()">
+                            <!-- Render via JS -->
+                        </select>
+                    </div>
+                    <div class="form-group" style="max-width: 120px;">
+                        <label>Jumlah (Qty)</label>
+                        <input type="number" id="prosesBahanQty" value="1" min="1" oninput="validasiStokKasir()">
+                    </div>
+                </div>
+                <div id="warningStokKasir" style="color: red; font-size: 11px; margin-bottom: 10px; font-weight: bold; display: none;">
+                    ⚠️ Qty melebihi batas sisa stok yang tersedia di gudang!
+                </div>
+                <button class="action-btn" id="btnPasangPart" type="button" style="padding: 8px 15px; font-size:12px;" onclick="pasangSukuCadang()">🛒 Gunakan Part</button>
+            </div>
+
+            <!-- List suku cadang terpasang saat ini (Hanya tampil untuk kategori Jasa Servis) -->
+            <div id="wrapperTabelTerpasang">
+                <h4 style="font-size: 14px;">Part Terpasang pada Nota ini:</h4>
+                <div style="overflow-x:auto; margin-bottom: 20px;">
+                    <table style="font-size: 12px;">
+                        <thead>
+                            <tr>
+                                <th>Nama Komponen</th>
+                                <th>Jumlah</th>
+                                <th>Harga Jual</th>
+                                <th>Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tblTerpasangProses">
+                            <!-- Render via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label id="lblNominalKontrak">💰 Total Kontrak Jasa Kerja (Rp)</label>
+                <input type="number" id="prosesJasaNominal" value="0" required>
+            </div>
+
+            <div style="display: flex; gap: 10px;">
+                <button class="action-btn" type="button" onclick="cetakDraftPDF()">📄 Cetak Draft PDF (Estimasi)</button>
+                <button class="action-btn" type="button" style="background: green;" onclick="bukaPopupKonfirmasiLaba()">🔒 Selesaikan Transaksi</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- POP-UP CLEARANCE RINCIAN LABA & GAJI (NEW 🌟) -->
+    <div class="modal-popup" id="popupKonfirmasiLaba">
+        <div class="modal-content-card">
+            <h3 style="border-left: 5px solid green; margin-bottom: 15px;">📊 Rincian Bagi Hasil Transaksi</h3>
+            <p style="font-size:12px; color: gray;">Berikut analisis pembagian hasil real-time sebelum transaksi ini disimpan ke Google Sheets:</p>
+            
+            <table style="width: 100%; font-size: 12px; margin-bottom: 20px;">
+                <tr>
+                    <td style="font-weight: bold;">Kategori Proyek</td>
+                    <td id="popKategori" style="text-align: right;">-</td>
+                </tr>
+                <tr>
+                    <td style="font-weight: bold;">Pendapatan Jasa</td>
+                    <td id="popJasa" style="text-align: right; color: green;">Rp 0</td>
+                </tr>
+                <tr id="rowPopBahan">
+                    <td style="font-weight: bold;">Penjualan Suku Cadang</td>
+                    <td id="popBahanJual" style="text-align: right; color: green;">Rp 0</td>
+                </tr>
+                <tr id="rowPopModal">
+                    <td style="font-weight: bold; color: #8B0000;">Modal Suku Cadang (HPP)</td>
+                    <td id="popBahanModal" style="text-align: right; color: #8B0000;">- Rp 0</td>
+                </tr>
+                <tr style="background-color: #f9f9f9; border-top: 1px solid #ccc;">
+                    <td style="font-weight: bold; font-size: 13px;">TOTAL LABA BERSIH</td>
+                    <td id="popLabaBersih" style="text-align: right; font-weight: bold; font-size: 13px; color: #7F4AA6;">Rp 0</td>
+                </tr>
+            </table>
+
+            <div style="background-color: #F0F8FF; padding: 12px; border-radius: 8px; font-size: 12px; margin-bottom: 20px; border: 1px solid #B0C4DE;">
+                <div style="margin-bottom: 6px;">🏢 Jatah Kas Perusahaan (70%): <strong id="popJatahPerusahaan" style="float: right;">Rp 0</strong></div>
+                <div style="font-weight: bold; color: #006400;">👤 Gaji Bersih Anda (30%): <strong id="popGajiPribadi" style="float: right;">Rp 0</strong></div>
+            </div>
+
+            <div style="display: flex; gap: 10px;">
+                <button class="action-btn" style="background: gray; flex:1;" onclick="tutupPopupKonfirmasiLaba()">🔄 Batalkan</button>
+                <button class="action-btn" style="background: green; flex:2;" onclick="kunciTransaksiKasir()">💾 Simpan & Kunci</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 6. VIEW HISTORI TRANSAKSI -->
+    <div id="historiView" class="view-panel hidden">
+        <div class="container-card">
+            <h3>📜 Histori Transaksi Selesai</h3>
+            <div class="form-group">
+                <label>Pilih Nota Riwayat Transaksi</label>
+                <select id="historiServiceId">
+                    <!-- Render via JS -->
+                </select>
+            </div>
+
+            <div class="form-group" style="background: #fff5f5; padding: 15px; border-radius: 8px; border: 1px solid red; margin-bottom: 20px;">
+                <label style="color: red; display: flex; align-items: center; gap: 10px;">
+                    <input type="checkbox" id="chkConfirmHapus"> Saya menyetujui penghapusan data transaksi ini.
+                </label>
+            </div>
+
+            <div style="display: flex; gap:10px;">
+                <button class="action-btn" type="button" onclick="cetakResmiPDF()">📄 Cetak PDF Nota Resmi</button>
+                <button class="action-btn" type="button" style="background: red;" onclick="hapusNotaHistori()">🗑️ Hapus Nota & Kembalikan Stok</button>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- ⚙️ JAVASCRIPT LOGIC -->
+<script>
+    // URL WEB APP GOOGLE APPS SCRIPT ANDA
+    const webAppUrl = "https://script.google.com/macros/s/AKfycbxdGeui9yuPVXasDfUQge40tdg6y9MIT56S37ff83v-_ydTwKhAvuBa_GvpY9lC7LmNpg/exec"; 
+
+    // Variabel Penampung Cache Database Lokal
+    let db = {
+        bahan: [],
+        service: [],
+        detail_bahan_service: [],
+        pengeluaran_kas: []
+    };
+
+    // Ambil Data Awal Saat DOM Siap
+    window.addEventListener('DOMContentLoaded', () => {
+        fetchDb();
+    });
+
+    // Ambil Seluruh Data Database dari Google Sheets (CORS Safe)
+    function fetchDb() {
+        showLoading(true);
+        const cacheBusterUrl = `${webAppUrl}?action=get_all_data&t=${new Date().getTime()}`;
+        
+        fetch(cacheBusterUrl)
+        .then(response => response.json())
+        .then(data => {
+            if (data.error) {
+                alert("Gagal memuat database: " + data.error);
+                return;
+            }
+            db = data;
+            renderAllViews();
+        })
+        .catch(err => {
+            alert("Koneksi ke Google Sheets gagal.");
+            console.error(err);
+        })
+        .finally(() => {
+            showLoading(false);
+        });
+    }
+
+    function showLoading(show) {
+        document.getElementById('loadingOverlay').style.display = show ? 'flex' : 'none';
+    }
+
+    // Ganti Navigasi Tampilan Panel
+    function switchView(viewId) {
+        document.querySelectorAll('.view-panel').forEach(view => {
+            view.classList.add('hidden');
+        });
+        document.querySelectorAll('.menu-btn').forEach(btn => {
+            btn.classList.remove('active');
+        });
+        
+        document.getElementById(viewId).classList.remove('hidden');
+        event.currentTarget.classList.add('active');
+    }
+
+    // Refresh Komponen Tampilan Setelah Mutasi Database
+    function renderAllViews() {
+        renderDashboard();
+        renderDompet();
+        renderStok();
+        renderProses();
+        renderHistori();
+    }
+
+    // Format Rupiah
+    function formatIDR(amount) {
+        return "Rp " + Number(amount || 0).toLocaleString('id-ID');
+    }
+
+    // Ambil tanggal format standar
+    function getTanggalSekarang() {
+        const d = new Date();
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        const hh = String(d.getHours()).padStart(2, '0');
+        const min = String(d.getMinutes()).padStart(2, '0');
+        return `${yyyy}-${mm}-${dd} ${hh}:${min}`;
+    }
+
+    // ==========================================
+    // 1. LOGIKA DASHBOARD & LABA RUGI
+    // ==========================================
+    function renderDashboard() {
+        const selesai = db.service.filter(s => s.status === 'Selesai');
+        
+        let totalJasa = selesai.reduce((sum, s) => sum + Number(s.total_jasa || 0), 0);
+        let totalBahanJual = selesai.reduce((sum, s) => sum + Number(s.total_bahan || 0), 0);
+        let totalOmset = totalJasa + totalBahanJual;
+        
+        let totalModalBahan = 0;
+        const selesaiIds = selesai.map(s => s.id);
+        db.detail_bahan_service.forEach(d => {
+            if (selesaiIds.includes(d.service_id)) {
+                totalModalBahan += (Number(d.jumlah) * Number(d.harga_beli_saat_ini || 0));
+            }
+        });
+
+        let labaBersih = totalJasa + (totalBahanJual - totalModalBahan);
+        let jatahPerusahaan = labaBersih * 0.70;
+        let danaPribadi = labaBersih * 0.30;
+        
+        let totalPengeluaran = db.pengeluaran_kas.reduce((sum, p) => sum + Number(p.nominal || 0), 0);
+        let saldoDompet = jatahPerusahaan - totalPengeluaran;
+        
+        let antreanAktif = db.service.filter(s => s.status === 'Proses').length;
+        let totalStok = db.bahan.reduce((sum, b) => sum + Number(b.stok || 0), 0);
+
+        document.getElementById('dashOmset').innerText = formatIDR(totalOmset);
+        document.getElementById('dashSaldo').innerText = formatIDR(saldoDompet);
+        document.getElementById('dompetSaldo').innerText = formatIDR(saldoDompet); 
+        
+        document.getElementById('dashJatahPerusahaan').innerText = formatIDR(jatahPerusahaan);
+        document.getElementById('dashTotalBelanja').innerText = formatIDR(totalPengeluaran);
+        document.getElementById('dashDanaPribadi').innerText = formatIDR(danaPribadi);
+        document.getElementById('dashAntrean').innerText = `${antreanAktif} Antrean / ${totalStok} Pcs`;
+
+        const labaPerHari = {};
+        selesai.forEach(s => {
+            const tglHarian = String(s.tanggal).substring(0, 10);
+            if (!labaPerHari[tglHarian]) {
+                labaPerHari[tglHarian] = { jasa: 0, bahanJual: 0, modalBahan: 0 };
+            }
+            labaPerHari[tglHarian].jasa += Number(s.total_jasa || 0);
+            labaPerHari[tglHarian].bahanJual += Number(s.total_bahan || 0);
+            
+            db.detail_bahan_service.forEach(d => {
+                if (d.service_id == s.id) {
+                    labaPerHari[tglHarian].modalBahan += (Number(d.jumlah) * Number(d.harga_beli_saat_ini || 0));
+                }
+            });
+        });
+
+        const tblLabaHarian = document.getElementById('tblLabaHarian');
+        tblLabaHarian.innerHTML = '';
+        
+        const sortedDates = Object.keys(labaPerHari).sort().reverse();
+        if (sortedDates.length === 0) {
+            tblLabaHarian.innerHTML = '<tr><td colspan="4" style="text-align:center; color:gray; font-style:italic;">Belum ada riwayat laba harian.</td></tr>';
+        } else {
+            sortedDates.forEach(tgl => {
+                const dataHari = labaPerHari[tgl];
+                const labaBersihHari = dataHari.jasa + (dataHari.bahanJual - dataHari.modalBahan);
+                const perusahaanHari = labaBersihHari * 0.70;
+                const pribadiHari = labaBersihHari * 0.30;
+                
+                tblLabaHarian.innerHTML += `
+                    <tr>
+                        <td><strong>${tgl}</strong></td>
+                        <td style="color:#006400; font-weight:bold;">${formatIDR(labaBersihHari)}</td>
+                        <td style="color:#2E8B57;">${formatIDR(perusahaanHari)}</td>
+                        <td style="color:#4682B4;">${formatIDR(pribadiHari)}</td>
+                    </tr>
+                `;
+            });
+        }
+    }
+
+    // ==========================================
+    // 2. LOGIKA DOMPET PERUSAHAAN (KAS)
+    // ==========================================
+    function renderDompet() {
+        const selectBahan = document.getElementById('belanjaBahanId');
+        selectBahan.innerHTML = '<option value="bukan_part">[Bukan Suku Cadang] Biaya Lain/Alat Kerja</option>';
+        
+        db.bahan.forEach(b => {
+            selectBahan.innerHTML += `<option value="${b.id}">ID: ${b.id} - ${b.nama_bahan}</option>`;
+        });
+
+        const tblLog = document.getElementById('tblPengeluaranLog');
+        tblLog.innerHTML = '';
+        
+        if (db.pengeluaran_kas.length === 0) {
+            tblLog.innerHTML = '<tr><td colspan="5" style="text-align:center; color:gray; font-style:italic;">Belum ada riwayat pengeluaran kas.</td></tr>';
+        } else {
+            const sortedLog = [...db.pengeluaran_kas].sort((a,b) => b.id - a.id);
+            sortedLog.forEach(log => {
+                tblLog.innerHTML += `
+                    <tr>
+                        <td>#${log.id}</td>
+                        <td>${log.tanggal}</td>
+                        <td style="max-width:250px;">${log.keperluan}</td>
+                        <td style="color:red; font-weight:bold;">${formatIDR(log.nominal)}</td>
+                        <td>
+                            <button class="btn-sm-danger" onclick="hapusPengeluaran(${log.id}, ${log.bahan_id || 'null'}, ${log.qty_beli || 0})">🗑️ Batalkan</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+    }
+
+    function toggleFormBelanjaKeterangan() {
+        const alokasi = document.getElementById('belanjaBahanId').value;
+        const ketInput = document.getElementById('belanjaKeterangan');
+        if (alokasi !== "bukan_part") {
+            ketInput.placeholder = "Keterangan opsional saat restok sparepart";
+        } else {
+            ketInput.placeholder = "Isi nama alat kerja / keperluan pengeluaran";
+            ketInput.required = true;
+        }
+    }
+
+    function handleBelanja(e) {
+        e.preventDefault();
+        
+        const b_id = document.getElementById('belanjaBahanId').value;
+        const ket = document.getElementById('belanjaKeterangan').value.trim();
+        const qty = Number(document.getElementById('belanjaQty').value);
+        const nominal = Number(document.getElementById('belanjaNominal').value);
+        
+        if (b_id === "bukan_part" && !ket) {
+            alert("Mohon isi kolom Keterangan!");
+            return;
+        }
+        
+        const selesai = db.service.filter(s => s.status === 'Selesai');
+        let totalJasa = selesai.reduce((sum, s) => sum + Number(s.total_jasa || 0), 0);
+        let totalBahanJual = selesai.reduce((sum, s) => sum + Number(s.total_bahan || 0), 0);
+        let totalModalBahan = 0;
+        const selesaiIds = selesai.map(s => s.id);
+        db.detail_bahan_service.forEach(d => {
+            if (selesaiIds.includes(d.service_id)) {
+                totalModalBahan += (Number(d.jumlah) * Number(d.harga_beli_saat_ini || 0));
+            }
+        });
+        let jatahPerusahaan = (totalJasa + (totalBahanJual - totalModalBahan)) * 0.70;
+        let totalPengeluaran = db.pengeluaran_kas.reduce((sum, p) => sum + Number(p.nominal || 0), 0);
+        let saldoDompet = jatahPerusahaan - totalPengeluaran;
+
+        if (nominal > saldoDompet) {
+            alert("Kas Dompet Perusahaan tidak mencukupi untuk belanja!");
+            return;
+        }
+
+        let keperluanText = ket;
+        let b_id_final = null;
+        
+        if (b_id !== "bukan_part") {
+            const part = db.bahan.find(b => b.id == b_id);
+            keperluanText = `Restok ${qty} Pcs ${part.nama_bahan} ` + (ket ? `(${ket})` : "");
+            b_id_final = b_id;
+        }
+
+        const dataBelanja = {
+            action: "simpan_pengeluaran",
+            keperluan: keperluanText,
+            nominal: nominal,
+            tanggal: getTanggalSekarang(),
+            bahan_id: b_id_final,
+            qty_beli: qty
+        };
+
+        showLoading(true);
+        fetch(webAppUrl, {
+            method: "POST",
+            body: JSON.stringify(dataBelanja)
+        })
+        .then(res => res.json())
+        .then(result => {
+            if (result.result === "success") {
+                document.getElementById('formBelanja').reset();
+                fetchDb();
+            } else {
+                alert("Gagal mencatat kas: " + result.error);
+            }
+        });
+    }
+
+    function hapusPengeluaran(logId, bahanId, qty) {
+        if (!confirm("Apakah Anda yakin ingin membatalkan pengeluaran kas ini?")) return;
+        
+        showLoading(true);
+        fetch(webAppUrl, {
+            method: "POST",
+            body: JSON.stringify({
+                action: "hapus_pengeluaran",
+                id: logId,
+                bahan_id: bahanId,
+                qty_beli: qty
+            })
+        })
+        .then(res => res.json())
+        .then(result => {
+            if (result.result === "success") {
+                fetchDb();
+            } else {
+                alert("Gagal membatalkan pengeluaran.");
+            }
+        });
+    }
+
+    // ==========================================
+    // 3. LOGIKA MANAJEMEN STOK GUDANG
+    // ==========================================
+    function renderStok() {
+        const tblBahan = document.getElementById('tblGudangBahan');
+        tblBahan.innerHTML = '';
+        
+        db.bahan.forEach(b => {
+            const isHabis = Number(b.stok) === 0;
+            const styleStok = isHabis ? 'color: red; font-weight: bold;' : '';
+            
+            tblBahan.innerHTML += `
+                <tr>
+                    <td>${b.id}</td>
+                    <td>
+                        <button style="border:none; background:transparent; color:#0066cc; text-decoration:underline; cursor:pointer;" 
+                                onclick="loadKeFormBahan(${b.id}, '${b.nama_bahan}', ${b.stok}, ${b.harga_beli}, ${b.harga_jual})">
+                            ${b.nama_bahan}
+                        </button>
+                    </td>
+                    <td style="${styleStok}">${b.stok} Pcs</td>
+                    <td>${formatIDR(b.harga_beli)}</td>
+                    <td>${formatIDR(b.harga_jual)}</td>
+                    <td>
+                        <button class="btn-sm-danger" onclick="hapusBahanGudang(${b.id})">🗑️ Hapus</button>
+                    </td>
+                </tr>
+            `;
+        });
+    }
+
+    function autoCalculateMarkup() {
+        const h_beli = Number(document.getElementById('bahanHargaBeli').value);
+        if (h_beli > 0) {
+            document.getElementById('bahanHargaJual').value = Math.round(h_beli * 1.5);
+        } else {
+            document.getElementById('bahanHargaJual').value = '';
+        }
+    }
+
+    function loadKeFormBahan(id, nama, stok, beli, jual) {
+        document.getElementById('bahanId').value = id;
+        document.getElementById('bahanNama').value = nama;
+        document.getElementById('bahanStok').value = stok;
+        document.getElementById('bahanHargaBeli').value = beli;
+        document.getElementById('bahanHargaJual').value = jual;
+        
+        document.getElementById('btnSimpanBahan').innerText = "💾 Simpan Perubahan";
+        document.getElementById('btnBatalEditBahan').classList.remove('hidden');
+    }
+
+    function resetFormBahan() {
+        document.getElementById('bahanId').value = '';
+        document.getElementById('formBahan').reset();
+        document.getElementById('btnSimpanBahan').innerText = "➕ Daftarkan Nama Part Baru";
+        document.getElementById('btnBatalEditBahan').classList.add('hidden');
+    }
+
+    function handleSimpanBahan(e) {
+        e.preventDefault();
+        
+        const dataBahan = {
+            action: "simpan_bahan",
+            id: document.getElementById('bahanId').value || null,
+            nama_bahan: document.getElementById('bahanNama').value,
+            stok: document.getElementById('bahanStok').value,
+            harga_beli: document.getElementById('bahanHargaBeli').value,
+            harga_jual: document.getElementById('bahanHargaJual').value
+        };
+
+        showLoading(true);
+        fetch(webAppUrl, {
+            method: "POST",
+            body: JSON.stringify(dataBahan)
+        })
+        .then(res => res.json())
+        .then(result => {
+            if (result.result === "success") {
+                resetFormBahan();
+                fetchDb();
+            } else {
+                alert("Gagal mendaftarkan suku cadang.");
+            }
+        });
+    }
+
+    function hapusBahanGudang(id) {
+        if (!confirm("Hapus item suku cadang dari gudang?")) return;
+        
+        showLoading(true);
+        fetch(webAppUrl, {
+            method: "POST",
+            body: JSON.stringify({ action: "hapus_bahan", id: id })
+        })
+        .then(res => res.json())
+        .then(result => {
+            if (result.result === "success") {
+                fetchDb();
+            } else {
+                alert("Suku cadang gagal dihapus. Pastikan tidak terikat transaksi!");
+                fetchDb();
+            }
+        });
+    }
+
+    // ==========================================
+    // 4. LOGIKA PENERIMAAN SERVICE BARU
+    // ==========================================
+    function handleTerimaService(e) {
+        e.preventDefault();
+        
+        const dataService = {
+            action: "tambah_service",
+            nama_pelanggan: document.getElementById('servCust').value,
+            detail_barang: document.getElementById('servUnit').value,
+            keluhan: document.getElementById('servKeluhan').value,
+            tanggal: getTanggalSekarang()
+        };
+
+        showLoading(true);
+        fetch(webAppUrl, {
+            method: "POST",
+            body: JSON.stringify(dataService)
+        })
+        .then(res => res.json())
+        .then(result => {
+            if (result.result === "success") {
+                alert("Data antrean proyek berhasil disimpan ke Google Sheets! ✨");
+                document.getElementById('formService').reset();
+                fetchDb();
+                switchView('prosesView');
+            } else {
+                alert("Gagal menyimpan unit.");
+            }
+        });
+    }
+
+    // ==========================================================
+    // 5. LOGIKA PROSES PENANGANAN & KASIR (UPGRADED DYNAMIC & SAFE)
+    // ==========================================================
+    
+    // Sembunyikan/Tampilkan modul Suku Cadang berdasarkan kategori di Kasir
+    function toggleTampilanKategoriKasir() {
+        const kategori = document.getElementById('prosesKategori').value;
+        const wrapperPart = document.getElementById('wrapperSukuCadang');
+        const wrapperTabel = document.getElementById('wrapperTabelTerpasang');
+        const labelJasa = document.getElementById('lblNominalKontrak');
+
+        if (kategori === "Jasa Pembuatan Codingan") {
+            wrapperPart.classList.add('hidden');
+            wrapperTabel.classList.add('hidden');
+            labelJasa.innerText = "💰 Total Kontrak Harga Jasa Coding (Rp)";
+        } else {
+            wrapperPart.classList.remove('hidden');
+            wrapperTabel.classList.remove('hidden');
+            labelJasa.innerText = "💰 Total Biaya Jasa Servis Saja (Belum Termasuk Part)";
+        }
+    }
+
+    // Validasi input Qty di Kasir agar tidak over-stok gudang
+    function validasiStokKasir() {
+        const b_id = document.getElementById('prosesBahanId').value;
+        const inputQty = Number(document.getElementById('prosesBahanQty').value);
+        const warningElement = document.getElementById('warningStokKasir');
+        const btnPasang = document.getElementById('btnPasangPart');
+
+        if (!b_id) {
+            warningElement.style.display = 'none';
+            btnPasang.disabled = false;
+            return;
+        }
+
+        const selectedPart = db.bahan.find(b => b.id == b_id);
+        if (selectedPart && inputQty > Number(selectedPart.stok)) {
+            warningElement.style.display = 'block';
+            warningElement.innerText = `⚠️ Qty (${inputQty}) melebihi sisa stok gudang! Maksimum stok saat ini: ${selectedPart.stok} Pcs.`;
+            btnPasang.disabled = true;
+        } else {
+            warningElement.style.display = 'none';
+            btnPasang.disabled = false;
+        }
+    }
+
+    function renderProses() {
+        const selectPekerjaan = document.getElementById('prosesServiceId');
+        selectPekerjaan.innerHTML = '<option value="">-- Pilih Antrean Aktif --</option>';
+        
+        const aktif = db.service.filter(s => s.status === 'Proses');
+        aktif.forEach(s => {
+            selectPekerjaan.innerHTML += `<option value="${s.id}">ID: ${s.id} - ${s.nama_pelanggan} (${s.detail_barang})</option>`;
+        });
+
+        const selectBahanProses = document.getElementById('prosesBahanId');
+        selectBahanProses.innerHTML = '<option value="">-- Pilih Sparepart --</option>';
+        db.bahan.forEach(b => {
+            if (b.stok > 0) {
+                selectBahanProses.innerHTML += `<option value="${b.id}">ID: ${b.id} - ${b.nama_bahan} (Stok: ${b.stok})</option>`;
+            }
+        });
+        
+        document.getElementById('tblTerpasangProses').innerHTML = '<tr><td colspan="4" style="text-align:center; color:gray;">Pilih antrean servis terlebih dahulu.</td></tr>';
+        toggleTampilanKategoriKasir();
+    }
+
+    function loadDetailPekerjaanAktif() {
+        const s_id = document.getElementById('prosesServiceId').value;
+        const tbl = document.getElementById('tblTerpasangProses');
+        tbl.innerHTML = '';
+        
+        if (!s_id) {
+            tbl.innerHTML = '<tr><td colspan="4" style="text-align:center; color:gray;">Pilih antrean servis terlebih dahulu.</td></tr>';
+            return;
+        }
+
+        const terpasang = db.detail_bahan_service.filter(d => d.service_id == s_id);
+        if (terpasang.length === 0) {
+            tbl.innerHTML = '<tr><td colspan="4" style="text-align:center; color:gray;">Belum ada suku cadang terpasang.</td></tr>';
+        } else {
+            terpasang.forEach(d => {
+                const b_name = db.bahan.find(b => b.id == d.bahan_id)?.nama_bahan || "Tidak dikenal";
+                const sub = d.jumlah * d.harga_jual_saat_ini;
+                tbl.innerHTML += `
+                    <tr>
+                        <td>${b_name}</td>
+                        <td>${d.jumlah} Pcs</td>
+                        <td>${formatIDR(d.harga_jual_saat_ini)}</td>
+                        <td>${formatIDR(sub)}</td>
+                    </tr>
+                `;
+            });
+        }
+    }
+
+    function pasangSukuCadang() {
+        const s_id = document.getElementById('prosesServiceId').value;
+        const b_id = document.getElementById('prosesBahanId').value;
+        const qty = Number(document.getElementById('prosesBahanQty').value);
+
+        if (!s_id) { alert("Pilih antrean pekerjaan terlebih dahulu!"); return; }
+        if (!b_id) { alert("Pilih suku cadang yang akan digunakan!"); return; }
+
+        showLoading(true);
+        fetch(webAppUrl, {
+            method: "POST",
+            body: JSON.stringify({
+                action: "pasang_part",
+                service_id: s_id,
+                bahan_id: b_id,
+                qty: qty
+            })
+        })
+        .then(res => res.json())
+        .then(result => {
+            if (result.result === "success") {
+                fetchDb();
+                setTimeout(() => {
+                    document.getElementById('prosesServiceId').value = s_id;
+                    loadDetailPekerjaanAktif();
+                }, 1000);
+            } else {
+                alert("Gagal menggunakan suku cadang: " + result.error);
+                fetchDb();
+            }
+        });
+    }
+
+    // ==========================================
+    // LOGIKA DIALOG POP-UP BAGI HASIL KASIR (NEW)
+    // ==========================================
+    function bukaPopupKonfirmasiLaba() {
+        const s_id = document.getElementById('prosesServiceId').value;
+        const totalJasa = Number(document.getElementById('prosesJasaNominal').value);
+        const kategori = document.getElementById('prosesKategori').value;
+
+        if (!s_id) { alert("Silakan pilih antrean pekerjaan aktif terlebih dahulu!"); return; }
+        if (isNaN(totalJasa) || totalJasa < 0) { alert("Nominal Jasa tidak valid!"); return; }
+
+        document.getElementById('popKategori').innerText = kategori;
+        document.getElementById('popJasa').innerText = formatIDR(totalJasa);
+
+        let totalBahanJual = 0;
+        let totalBahanModal = 0;
+
+        if (kategori === "Jasa Servis") {
+            // Tampilkan baris data sparepart
+            document.getElementById('rowPopBahan').classList.remove('hidden');
+            document.getElementById('rowPopModal').classList.remove('hidden');
+
+            const terpasang = db.detail_bahan_service.filter(d => d.service_id == s_id);
+            totalBahanJual = terpasang.reduce((sum, d) => sum + (d.jumlah * d.harga_jual_saat_ini), 0);
+            totalBahanModal = terpasang.reduce((sum, d) => sum + (d.jumlah * d.harga_beli_saat_ini), 0);
+            
+            document.getElementById('popBahanJual').innerText = formatIDR(totalBahanJual);
+            document.getElementById('popBahanModal').innerText = "- " + formatIDR(totalBahanModal);
+        } else {
+            // Sembunyikan baris data sparepart jika codingan
+            document.getElementById('rowPopBahan').classList.add('hidden');
+            document.getElementById('rowPopModal').classList.add('hidden');
+        }
+
+        // Kalkulasi bagi hasil (70% Perusahaan & 30% Gaji Pribadi)
+        const labaBersih = totalJasa + (totalBahanJual - totalBahanModal);
+        const jatahPerusahaan = labaBersih * 0.70;
+        const jatahPribadi = labaBersih * 0.30;
+
+        document.getElementById('popLabaBersih').innerText = formatIDR(labaBersih);
+        document.getElementById('popJatahPerusahaan').innerText = formatIDR(jatahPerusahaan);
+        document.getElementById('popGajiPribadi').innerText = formatIDR(jatahPribadi);
+
+        document.getElementById('popupKonfirmasiLaba').style.display = 'flex';
+    }
+
+    function tutupPopupKonfirmasiLaba() {
+        document.getElementById('popupKonfirmasiLaba').style.display = 'none';
+    }
+
+    function kunciTransaksiKasir() {
+        const s_id = document.getElementById('prosesServiceId').value;
+        const totalJasa = Number(document.getElementById('prosesJasaNominal').value);
+        const kategori = document.getElementById('prosesKategori').value;
+
+        const terpasang = db.detail_bahan_service.filter(d => d.service_id == s_id);
+        const totalBahan = kategori === "Jasa Servis" ? terpasang.reduce((sum, d) => sum + (d.jumlah * d.harga_jual_saat_ini), 0) : 0;
+
+        tutupPopupKonfirmasiLaba();
+        showLoading(true);
+
+        fetch(webAppUrl, {
+            method: "POST",
+            body: JSON.stringify({
+                action: "kunci_transaksi",
+                service_id: s_id,
+                total_jasa: totalJasa,
+                total_bahan: totalBahan,
+                tanggal: getTanggalSekarang(),
+                kategori_jasa: kategori
+            })
+        })
+        .then(res => res.json())
+        .then(result => {
+            if (result.result === "success") {
+                alert("Transaksi Berhasil Diselesaikan & Laba Pembagian Hasil Berhasil Dialokasikan! 🔒✨");
+                fetchDb();
+                switchView('dashboardView');
+            } else {
+                alert("Gagal mengunci transaksi: " + result.error);
+            }
+        });
+    }
+
+    // ==========================================
+    // 6. LOGIKA HISTORI TRANSAKSI
+    // ==========================================
+    function renderHistori() {
+        const selectHistori = document.getElementById('historiServiceId');
+        selectHistori.innerHTML = '<option value="">-- Pilih Nota Riwayat Transaksi --</option>';
+        
+        const selesai = db.service.filter(s => s.status === 'Selesai');
+        selesai.forEach(s => {
+            selectHistori.innerHTML += `<option value="${s.id}">ID: ${s.id} - ${s.nama_pelanggan} (Total: ${formatIDR(s.total_bayar)})</option>`;
+        });
+    }
+
+    function hapusNotaHistori() {
+        const s_id = document.getElementById('historiServiceId').value;
+        const confirmCheck = document.getElementById('chkConfirmHapus').checked;
+
+        if (!s_id) { alert("Pilih nota transaksi terlebih dahulu!"); return; }
+        if (!confirmCheck) { alert("Harap centang persetujuan penghapusan!"); return; }
+
+        if (!confirm("Tindakan ini akan menghapus permanen nota dan otomatis mengembalikan stok ke gudang. Lanjutkan?")) return;
+
+        showLoading(true);
+        fetch(webAppUrl, {
+            method: "POST",
+            body: JSON.stringify({
+                action: "hapus_transaksi_histori",
+                service_id: s_id
+            })
+        })
+        .then(res => res.json())
+        .then(result => {
+            if (result.result === "success") {
+                alert("Nota transaksi dihapus & stok telah dikembalikan! ✨");
+                document.getElementById('chkConfirmHapus').checked = false;
+                fetchDb();
+                switchView('dashboardView');
+            } else {
+                alert("Gagal menghapus transaksi.");
+            }
+        });
+    }
+
+    // ==========================================
+    // 🖨️ PDF GENERATOR BROWSER 
+    // ==========================================
+    function cetakDraftPDF() {
+        const s_id = document.getElementById('prosesServiceId').value;
+        if (!s_id) { alert("Silakan pilih pekerjaan aktif untuk dicetak!"); return; }
+        generateNotaTemplate(s_id, true);
+    }
+
+    function cetakResmiPDF() {
+        const s_id = document.getElementById('historiServiceId').value;
+        if (!s_id) { alert("Silakan pilih histori transaksi untuk dicetak!"); return; }
+        generateNotaTemplate(s_id, false);
+    }
+
+    function generateNotaTemplate(s_id, isDraft) {
+        const s_data = db.service.find(s => s.id == s_id);
+        if (!s_data) return;
+
+        const detailPart = db.detail_bahan_service.filter(d => d.service_id == s_id);
+        const tglCetak = isDraft ? getTanggalSekarang() : s_data.tanggal;
+        const biayaJasa = isDraft ? Number(document.getElementById('prosesJasaNominal').value) : Number(s_data.total_jasa);
+        const kategoriJasa = isDraft ? document.getElementById('prosesKategori').value : s_data.kategori_jasa;
+
+        let totalBahan = 0;
+        let partRows = '';
+        let counter = 1;
+
+        if (kategoriJasa !== "Jasa Pembuatan Codingan") {
+            detailPart.forEach(d => {
+                const b_name = db.bahan.find(b => b.id == d.bahan_id)?.nama_bahan || "Tidak dikenal";
+                const sub = d.jumlah * d.harga_jual_saat_ini;
+                totalBahan += sub;
+                partRows += `
+                    <tr>
+                        <td style="text-align: center;">${counter++}</td>
+                        <td>${b_name}</td>
+                        <td style="text-align: center;">${d.jumlah}</td>
+                        <td style="text-align: right;">${formatIDR(d.harga_jual_saat_ini)}</td>
+                        <td style="text-align: right;">${formatIDR(sub)}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        partRows += `
+            <tr>
+                <td style="text-align: center;">${counter}</td>
+                <td>${kategoriJasa}</td>
+                <td style="text-align: center;">1</td>
+                <td style="text-align: right;">${formatIDR(biayaJasa)}</td>
+                <td style="text-align: right;">${formatIDR(biayaJasa)}</td>
+            </tr>
+        `;
+
+        const grandTotal = totalBahan + biayaJasa;
+        const notaTitle = isDraft ? "DRAFT INVOICE / ESTIMASI BIAYA" : "INVOICE / NOTA TRANSAKSI RESMI";
+
+        const printWindow = window.open('', '_blank');
+        printWindow.document.write(`
+            <html>
+            <head>
+                <title>${notaTitle} #${s_id}</title>
+                <style>
+                    body { font-family: 'Helvetica', Arial, sans-serif; padding: 40px; color: #333; }
+                    .header { display: flex; justify-content: space-between; border-bottom: 3px solid #FF69B4; padding-bottom: 20px; }
+                    .company-title { font-size: 20px; font-weight: bold; color: #4A0E2E; }
+                    .company-desc { font-size: 10px; color: gray; margin-top: 5px; line-height: 1.4; }
+                    .invoice-title { text-align: center; margin: 30px 0; font-size: 16px; font-weight: bold; letter-spacing: 1px; }
+                    .meta-info { display: flex; justify-content: space-between; margin-bottom: 30px; font-size: 11px; }
+                    table { width: 100%; border-collapse: collapse; margin-bottom: 30px; font-size: 11px; }
+                    th { background-color: #FFE4E1; color: #4A0E2E; padding: 10px; border: 1px solid #ddd; }
+                    td { padding: 10px; border: 1px solid #ddd; }
+                    .totals { float: right; width: 300px; font-size: 11px; }
+                    .total-row { display: flex; justify-content: space-between; padding: 6px 0; }
+                    .grand-total { font-weight: bold; font-size: 13px; color: #4A0E2E; border-top: 2px solid #FF69B4; padding-top: 8px; }
+                </style>
+            </head>
+            <body>
+                <div class="header">
+                    <div>
+                        <div class="company-title">RPH Gadget Service</div>
+                        <div class="company-desc">Jl. Madura No. 117, Kel. Dulalowo, Kec. Kota Tengah, Gorontalo<br>Solusi Servis Gadget & Pembuatan Aplikasi / Coding</div>
+                    </div>
+                </div>
+                
+                <div class="invoice-title">${notaTitle}</div>
+                
+                <div class="meta-info">
+                    <div>
+                        <strong>No. Nota:</strong> #${s_id} ${isDraft ? '(DRAFT)' : ''}<br>
+                        <strong>Klien:</strong> ${s_data.nama_pelanggan}
+                    </div>
+                    <div style="text-align: right;">
+                        <strong>Tanggal:</strong> ${tglCetak}<br>
+                        <strong>Unit / Proyek:</strong> ${s_data.detail_barang}
+                    </div>
+                </div>
+                
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 5%;">No.</th>
+                            <th style="width: 55%;">Deskripsi Komponen / Layanan Kerja</th>
+                            <th style="width: 10%;">Qty</th>
+                            <th style="width: 15%;">Harga Satuan</th>
+                            <th style="width: 15%;">Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${partRows}
+                    </tbody>
+                </table>
+                
+                <div class="totals">
+                    <div class="total-row">
+                        <span>Total Suku Cadang:</span>
+                        <span>${formatIDR(totalBahan)}</span>
+                    </div>
+                    <div class="total-row">
+                        <span>Total Jasa Kerja:</span>
+                        <span>${formatIDR(biayaJasa)}</span>
+                    </div>
+                    <div class="total-row grand-total">
+                        <span>GRAND TOTAL:</span>
+                        <span>${formatIDR(grandTotal)}</span>
+                    </div>
+                </div>
+                
+                <script>
+                    window.onload = function() { window.print(); }
+                <\/script>
+            </body>
+            </html>
+        `);
+        printWindow.document.close();
+    }
+</script>
+
+</body>
+</html>

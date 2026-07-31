@@ -619,7 +619,7 @@
             renderAllViews();
         } catch (error) {
             console.error(error);
-            // alert("Gagal memuat database dari Firebase. Pastikan Rules Firestore sudah diset ke Test Mode.");
+            alert("Gagal memuat database dari Firebase. Pastikan Rules Firestore sudah diset ke Test Mode.");
         } finally {
             showLoading(false);
         }
@@ -791,7 +791,7 @@
             document.getElementById('formBelanja').reset();
             renderAllViews();
         } catch (error) {
-            //alert("Gagal mencatat kas: " + error.message);
+            alert("Gagal mencatat kas: " + error.message);
         } finally {
             showLoading(false);
         }
@@ -816,7 +816,7 @@
             }
             renderAllViews();
         } catch (error) {
-            // alert("Gagal membatalkan pengeluaran.");
+            alert("Gagal membatalkan pengeluaran.");
         } finally {
             showLoading(false);
         }
@@ -912,7 +912,7 @@
             db.bahan = db.bahan.filter(b => b.id !== id);
             renderAllViews();
         } catch (error) {
-           // alert("Gagal dihapus.");
+            alert("Gagal dihapus.");
         } finally {
             showLoading(false);
         }
@@ -1059,7 +1059,7 @@
             renderStok();
             loadDetailPekerjaanAktif();
         } catch(e) {
-            //alert("Gagal menghapus part.");
+            alert("Gagal menghapus part.");
         } finally {
             showLoading(false);
         }
@@ -1070,8 +1070,8 @@
         const b_id = document.getElementById('prosesBahanId').value;
         const qty = Number(document.getElementById('prosesBahanQty').value);
 
-        if (!s_id) { //alert("Pilih antrean pekerjaan terlebih dahulu!"); return; }
-        if (!b_id) { //alert("Pilih suku cadang yang akan digunakan!"); return; }
+        if (!s_id) { alert("Pilih antrean pekerjaan terlebih dahulu!"); return; }
+        if (!b_id) { alert("Pilih suku cadang yang akan digunakan!"); return; }
 
         showLoading(true);
         try {
@@ -1099,7 +1099,7 @@
             document.getElementById('prosesBahanId').value = "";
             document.getElementById('prosesBahanQty').value = 1;
         } catch (error) {
-            //alert("Gagal menggunakan suku cadang.");
+            alert("Gagal menggunakan suku cadang.");
         } finally {
             showLoading(false);
         }
@@ -1110,8 +1110,8 @@
         const totalJasa = Number(document.getElementById('prosesJasaNominal').value);
         const kategori = document.getElementById('prosesKategori').value;
 
-        if (!s_id) { //alert("Pilih antrean pekerjaan!"); return; }
-        if (isNaN(totalJasa) || totalJasa < 0) { //alert("Nominal Jasa tidak valid!"); return; }
+        if (!s_id) { alert("Pilih antrean pekerjaan!"); return; }
+        if (isNaN(totalJasa) || totalJasa < 0) { alert("Nominal Jasa tidak valid!"); return; }
 
         document.getElementById('popKategori').innerText = kategori;
         document.getElementById('popJasa').innerText = formatIDR(totalJasa);
@@ -1172,7 +1172,7 @@
             const s_index = db.service.findIndex(s => s.id === s_id);
             db.service[s_index] = { ...db.service[s_index], ...updateData };
 
-            //alert("Transaksi Berhasil Diselesaikan! 🔒✨");
+            alert("Transaksi Berhasil Diselesaikan! 🔒✨");
             renderAllViews();
             switchView('dashboardView');
             
@@ -1180,7 +1180,7 @@
             document.getElementById('prosesJasaNominal').value = 0;
             document.getElementById('prosesServiceId').value = "";
         } catch (error) {
-            //alert("Gagal mengunci transaksi.");
+            alert("Gagal mengunci transaksi.");
         } finally {
             showLoading(false);
         }
@@ -1202,8 +1202,8 @@
         const s_id = document.getElementById('historiServiceId').value;
         const confirmCheck = document.getElementById('chkConfirmHapus').checked;
 
-        if (!s_id) { //alert("Pilih nota transaksi terlebih dahulu!"); return; }
-        if (!confirmCheck) { //alert("Harap centang persetujuan penghapusan!"); return; }
+        if (!s_id) { alert("Pilih nota transaksi terlebih dahulu!"); return; }
+        if (!confirmCheck) { alert("Harap centang persetujuan penghapusan!"); return; }
         if (!confirm("Tindakan ini akan menghapus permanen nota dan otomatis mengembalikan stok ke gudang. Lanjutkan?")) return;
 
         showLoading(true);
@@ -1224,12 +1224,12 @@
             await firestore.collection('service').doc(s_id).delete();
             db.service = db.service.filter(s => s.id !== s_id);
 
-            //alert("Nota transaksi dihapus & stok telah dikembalikan! ✨");
+            alert("Nota transaksi dihapus & stok telah dikembalikan! ✨");
             document.getElementById('chkConfirmHapus').checked = false;
             renderAllViews();
             switchView('dashboardView');
         } catch (error) {
-            //alert("Gagal menghapus transaksi.");
+            alert("Gagal menghapus transaksi.");
         } finally {
             showLoading(false);
         }
@@ -1240,13 +1240,13 @@
     // ==========================================
     function cetakDraftPDF() {
         const s_id = document.getElementById('prosesServiceId').value;
-        if (!s_id) { //alert("Silakan pilih pekerjaan aktif untuk dicetak!"); return; }
+        if (!s_id) { alert("Silakan pilih pekerjaan aktif untuk dicetak!"); return; }
         generateNotaTemplate(s_id, true);
     }
 
     function cetakResmiPDF() {
         const s_id = document.getElementById('historiServiceId').value;
-        if (!s_id) { // alert("Silakan pilih histori transaksi untuk dicetak!"); return; }
+        if (!s_id) { alert("Silakan pilih histori transaksi untuk dicetak!"); return; }
         generateNotaTemplate(s_id, false);
     }
 

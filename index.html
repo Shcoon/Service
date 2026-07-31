@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RPH Gadget Service - Web System</title>
+    <title>RPH Gadget Service - Web System (Firebase)</title>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
         /* --- CSS TEMA PINK MODERN --- */
@@ -204,7 +204,7 @@
             font-size: 13px;
         }
 
-        /* --- MODAL BOX (Popup Baru) --- */
+        /* --- MODAL BOX --- */
         .modal-popup {
             display: none;
             position: fixed;
@@ -242,7 +242,7 @@
 </head>
 <body>
 
-<div class="loading-overlay" id="loadingOverlay">Memuat Data dari Google Sheets... 💖</div>
+<div class="loading-overlay" id="loadingOverlay">Memuat Data dari Database... 💖</div>
 
 <!-- SIDEBAR -->
 <div class="sidebar">
@@ -294,9 +294,7 @@
                             <th>👤 Jatah Pribadi (30%)</th>
                         </tr>
                     </thead>
-                    <tbody id="tblLabaHarian">
-                        <!-- Render via JS -->
-                    </tbody>
+                    <tbody id="tblLabaHarian"></tbody>
                 </table>
             </div>
         </div>
@@ -345,16 +343,13 @@
                 <table>
                     <thead>
                         <tr>
-                            <th>ID Log</th>
                             <th>Waktu Transaksi</th>
                             <th>Keperluan Alokasi Kas</th>
                             <th>Nominal Keluar</th>
                             <th>Tindakan</th>
                         </tr>
                     </thead>
-                    <tbody id="tblPengeluaranLog">
-                        <!-- Render via JS -->
-                    </tbody>
+                    <tbody id="tblPengeluaranLog"></tbody>
                 </table>
             </div>
         </div>
@@ -387,7 +382,7 @@
                     </div>
                 </div>
                 <p style="font-size: 11px; color: gray; margin-bottom: 20px;">
-                    💡 Tips: Kolom Harga Jual otomatis terisi +50% dari Harga Beli. Anda tetap bisa mengubahnya manual jika diperlukan.
+                    💡 Tips: Kolom Harga Jual otomatis terisi +50% dari Harga Beli.
                 </p>
                 <button class="action-btn" type="submit" id="btnSimpanBahan">➕ Daftarkan Nama Part Baru</button>
                 <button class="action-btn hidden" type="button" id="btnBatalEditBahan" style="background: gray;" onclick="resetFormBahan()">🔄 Batal</button>
@@ -400,7 +395,6 @@
                 <table>
                     <thead>
                         <tr>
-                            <th>ID</th>
                             <th>Nama Komponen</th>
                             <th>Stok Sedia</th>
                             <th>Harga Beli Terakhir</th>
@@ -408,9 +402,7 @@
                             <th>Aksi</th>
                         </tr>
                     </thead>
-                    <tbody id="tblGudangBahan">
-                        <!-- Render via JS -->
-                    </tbody>
+                    <tbody id="tblGudangBahan"></tbody>
                 </table>
             </div>
         </div>
@@ -438,15 +430,13 @@
         </div>
     </div>
 
-    <!-- 5. VIEW PROSES & KASIR (UPGRADED 🚀) -->
+    <!-- 5. VIEW PROSES & KASIR -->
     <div id="prosesView" class="view-panel hidden">
         <div class="container-card">
             <h3>🛠️ Penanganan Teknisi & Kasir Pembayaran</h3>
             <div class="form-group">
                 <label>Pilih Antrean Pekerjaan Aktif</label>
-                <select id="prosesServiceId" onchange="loadDetailPekerjaanAktif()">
-                    <!-- Render via JS -->
-                </select>
+                <select id="prosesServiceId" onchange="loadDetailPekerjaanAktif()"></select>
             </div>
             
             <div class="form-group">
@@ -457,15 +447,12 @@
                 </select>
             </div>
 
-            <!-- Bagian Suku Cadang (Akan Tersembunyi Otomatis Jika Memilih Jasa Codingan) -->
             <div id="wrapperSukuCadang" class="container-card" style="background-color: #FFF0F5; border: 1px dashed var(--pink-accent);">
                 <h4 style="font-size: 15px; margin-bottom: 10px;">🛠️ Gunakan Suku Cadang untuk Servis ini</h4>
                 <div class="form-row">
                     <div class="form-group">
                         <label>Suku Cadang Gudang</label>
-                        <select id="prosesBahanId" onchange="validasiStokKasir()">
-                            <!-- Render via JS -->
-                        </select>
+                        <select id="prosesBahanId" onchange="validasiStokKasir()"></select>
                     </div>
                     <div class="form-group" style="max-width: 120px;">
                         <label>Jumlah (Qty)</label>
@@ -478,7 +465,6 @@
                 <button class="action-btn" id="btnPasangPart" type="button" style="padding: 8px 15px; font-size:12px;" onclick="pasangSukuCadang()">🛒 Gunakan Part</button>
             </div>
 
-            <!-- List suku cadang terpasang saat ini (Hanya tampil untuk kategori Jasa Servis) -->
             <div id="wrapperTabelTerpasang">
                 <h4 style="font-size: 14px;">Part Terpasang pada Nota ini:</h4>
                 <div style="overflow-x:auto; margin-bottom: 20px;">
@@ -489,11 +475,10 @@
                                 <th>Jumlah</th>
                                 <th>Harga Jual</th>
                                 <th>Subtotal</th>
+                                <th>Aksi</th>
                             </tr>
                         </thead>
-                        <tbody id="tblTerpasangProses">
-                            <!-- Render via JS -->
-                        </tbody>
+                        <tbody id="tblTerpasangProses"></tbody>
                     </table>
                 </div>
             </div>
@@ -510,11 +495,11 @@
         </div>
     </div>
 
-    <!-- POP-UP CLEARANCE RINCIAN LABA & GAJI (NEW 🌟) -->
+    <!-- POP-UP CLEARANCE RINCIAN LABA & GAJI -->
     <div class="modal-popup" id="popupKonfirmasiLaba">
         <div class="modal-content-card">
             <h3 style="border-left: 5px solid green; margin-bottom: 15px;">📊 Rincian Bagi Hasil Transaksi</h3>
-            <p style="font-size:12px; color: gray;">Berikut analisis pembagian hasil real-time sebelum transaksi ini disimpan ke Google Sheets:</p>
+            <p style="font-size:12px; color: gray;">Berikut analisis pembagian hasil real-time sebelum transaksi ini disimpan:</p>
             
             <table style="width: 100%; font-size: 12px; margin-bottom: 20px;">
                 <tr>
@@ -557,9 +542,7 @@
             <h3>📜 Histori Transaksi Selesai</h3>
             <div class="form-group">
                 <label>Pilih Nota Riwayat Transaksi</label>
-                <select id="historiServiceId">
-                    <!-- Render via JS -->
-                </select>
+                <select id="historiServiceId"></select>
             </div>
 
             <div class="form-group" style="background: #fff5f5; padding: 15px; border-radius: 8px; border: 1px solid red; margin-bottom: 20px;">
@@ -577,80 +560,34 @@
 
 </div>
 
+<!-- LIBRARY FIREBASE COMPAT -->
+<script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore-compat.js"></script>
+
 <!-- ⚙️ JAVASCRIPT LOGIC -->
 <script>
-    // URL WEB APP GOOGLE APPS SCRIPT ANDA
-    const webAppUrl = "https://script.google.com/macros/s/AKfycbxdGeui9yuPVXasDfUQge40tdg6y9MIT56S37ff83v-_ydTwKhAvuBa_GvpY9lC7LmNpg/exec"; 
-
-    // Variabel Penampung Cache Database Lokal
-    let db = {
-        bahan: [],
-        service: [],
-        detail_bahan_service: [],
-        pengeluaran_kas: []
+    // ==========================================
+    // 🔴 GANTI BAGIAN INI DENGAN KODE FIREBASE KAMU
+    // ==========================================
+    const firebaseConfig = {
+        apiKey: "AIzaSyBhEdl8em-Dmj6mYtiOuf4xEbYA-VvkPRk",
+        authDomain: "roundperhour.firebaseapp.com",
+        projectId: "roundperhour",
+        storageBucket: "roundperhour.firebasestorage.app",
+        messagingSenderId: "875340282687",
+        appId: "1:875340282687:web:c292f6b7aa0fb1a8c9318a"
     };
 
-    // Ambil Data Awal Saat DOM Siap
-    window.addEventListener('DOMContentLoaded', () => {
-        fetchDb();
-    });
+    firebase.initializeApp(firebaseConfig);
+    const firestore = firebase.firestore();
 
-    // Ambil Seluruh Data Database dari Google Sheets (CORS Safe)
-    function fetchDb() {
-        showLoading(true);
-        const cacheBusterUrl = `${webAppUrl}?action=get_all_data&t=${new Date().getTime()}`;
-        
-        fetch(cacheBusterUrl)
-        .then(response => response.json())
-        .then(data => {
-            if (data.error) {
-                alert("Gagal memuat database: " + data.error);
-                return;
-            }
-            db = data;
-            renderAllViews();
-        })
-        .catch(err => {
-            alert("Koneksi ke Google Sheets gagal.");
-            console.error(err);
-        })
-        .finally(() => {
-            showLoading(false);
-        });
-    }
+    // Cache Lokal
+    let db = { bahan: [], service: [], detail_bahan_service: [], pengeluaran_kas: [] };
 
-    function showLoading(show) {
-        document.getElementById('loadingOverlay').style.display = show ? 'flex' : 'none';
-    }
+    window.addEventListener('DOMContentLoaded', () => { fetchDb(); });
 
-    // Ganti Navigasi Tampilan Panel
-    function switchView(viewId) {
-        document.querySelectorAll('.view-panel').forEach(view => {
-            view.classList.add('hidden');
-        });
-        document.querySelectorAll('.menu-btn').forEach(btn => {
-            btn.classList.remove('active');
-        });
-        
-        document.getElementById(viewId).classList.remove('hidden');
-        event.currentTarget.classList.add('active');
-    }
-
-    // Refresh Komponen Tampilan Setelah Mutasi Database
-    function renderAllViews() {
-        renderDashboard();
-        renderDompet();
-        renderStok();
-        renderProses();
-        renderHistori();
-    }
-
-    // Format Rupiah
-    function formatIDR(amount) {
-        return "Rp " + Number(amount || 0).toLocaleString('id-ID');
-    }
-
-    // Ambil tanggal format standar
+    function showLoading(show) { document.getElementById('loadingOverlay').style.display = show ? 'flex' : 'none'; }
+    function formatIDR(amount) { return "Rp " + Number(amount || 0).toLocaleString('id-ID'); }
     function getTanggalSekarang() {
         const d = new Date();
         const yyyy = d.getFullYear();
@@ -659,6 +596,44 @@
         const hh = String(d.getHours()).padStart(2, '0');
         const min = String(d.getMinutes()).padStart(2, '0');
         return `${yyyy}-${mm}-${dd} ${hh}:${min}`;
+    }
+
+    // ==========================================
+    // FUNGSI TARIK DATA (MENGGANTIKAN GET GOOGLE SCRIPT)
+    // ==========================================
+    async function fetchDb() {
+        showLoading(true);
+        try {
+            const [bahanSnap, serviceSnap, detailSnap, kasSnap] = await Promise.all([
+                firestore.collection('bahan').get(),
+                firestore.collection('service').get(),
+                firestore.collection('detail_bahan_service').get(),
+                firestore.collection('pengeluaran_kas').get()
+            ]);
+
+            db.bahan = bahanSnap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+            db.service = serviceSnap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+            db.detail_bahan_service = detailSnap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+            db.pengeluaran_kas = kasSnap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+
+            renderAllViews();
+        } catch (error) {
+            console.error(error);
+            alert("Gagal memuat database dari Firebase. Pastikan Rules Firestore sudah diset ke Test Mode.");
+        } finally {
+            showLoading(false);
+        }
+    }
+
+    function switchView(viewId) {
+        document.querySelectorAll('.view-panel').forEach(v => v.classList.add('hidden'));
+        document.querySelectorAll('.menu-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(viewId).classList.remove('hidden');
+        event.currentTarget.classList.add('active');
+    }
+
+    function renderAllViews() {
+        renderDashboard(); renderDompet(); renderStok(); renderProses(); renderHistori();
     }
 
     // ==========================================
@@ -701,14 +676,12 @@
         const labaPerHari = {};
         selesai.forEach(s => {
             const tglHarian = String(s.tanggal).substring(0, 10);
-            if (!labaPerHari[tglHarian]) {
-                labaPerHari[tglHarian] = { jasa: 0, bahanJual: 0, modalBahan: 0 };
-            }
+            if (!labaPerHari[tglHarian]) labaPerHari[tglHarian] = { jasa: 0, bahanJual: 0, modalBahan: 0 };
             labaPerHari[tglHarian].jasa += Number(s.total_jasa || 0);
             labaPerHari[tglHarian].bahanJual += Number(s.total_bahan || 0);
             
             db.detail_bahan_service.forEach(d => {
-                if (d.service_id == s.id) {
+                if (d.service_id === s.id) {
                     labaPerHari[tglHarian].modalBahan += (Number(d.jumlah) * Number(d.harga_beli_saat_ini || 0));
                 }
             });
@@ -716,7 +689,6 @@
 
         const tblLabaHarian = document.getElementById('tblLabaHarian');
         tblLabaHarian.innerHTML = '';
-        
         const sortedDates = Object.keys(labaPerHari).sort().reverse();
         if (sortedDates.length === 0) {
             tblLabaHarian.innerHTML = '<tr><td colspan="4" style="text-align:center; color:gray; font-style:italic;">Belum ada riwayat laba harian.</td></tr>';
@@ -724,15 +696,12 @@
             sortedDates.forEach(tgl => {
                 const dataHari = labaPerHari[tgl];
                 const labaBersihHari = dataHari.jasa + (dataHari.bahanJual - dataHari.modalBahan);
-                const perusahaanHari = labaBersihHari * 0.70;
-                const pribadiHari = labaBersihHari * 0.30;
-                
                 tblLabaHarian.innerHTML += `
                     <tr>
                         <td><strong>${tgl}</strong></td>
                         <td style="color:#006400; font-weight:bold;">${formatIDR(labaBersihHari)}</td>
-                        <td style="color:#2E8B57;">${formatIDR(perusahaanHari)}</td>
-                        <td style="color:#4682B4;">${formatIDR(pribadiHari)}</td>
+                        <td style="color:#2E8B57;">${formatIDR(labaBersihHari * 0.70)}</td>
+                        <td style="color:#4682B4;">${formatIDR(labaBersihHari * 0.30)}</td>
                     </tr>
                 `;
             });
@@ -745,27 +714,25 @@
     function renderDompet() {
         const selectBahan = document.getElementById('belanjaBahanId');
         selectBahan.innerHTML = '<option value="bukan_part">[Bukan Suku Cadang] Biaya Lain/Alat Kerja</option>';
-        
         db.bahan.forEach(b => {
-            selectBahan.innerHTML += `<option value="${b.id}">ID: ${b.id} - ${b.nama_bahan}</option>`;
+            selectBahan.innerHTML += `<option value="${b.id}">${b.nama_bahan}</option>`;
         });
 
         const tblLog = document.getElementById('tblPengeluaranLog');
         tblLog.innerHTML = '';
-        
         if (db.pengeluaran_kas.length === 0) {
-            tblLog.innerHTML = '<tr><td colspan="5" style="text-align:center; color:gray; font-style:italic;">Belum ada riwayat pengeluaran kas.</td></tr>';
+            tblLog.innerHTML = '<tr><td colspan="4" style="text-align:center; color:gray; font-style:italic;">Belum ada riwayat pengeluaran.</td></tr>';
         } else {
-            const sortedLog = [...db.pengeluaran_kas].sort((a,b) => b.id - a.id);
+            // Urutkan dari yang terbaru (asumsi id timestamp, atau tanggal)
+            const sortedLog = [...db.pengeluaran_kas].sort((a,b) => b.tanggal > a.tanggal ? -1 : 1);
             sortedLog.forEach(log => {
                 tblLog.innerHTML += `
                     <tr>
-                        <td>#${log.id}</td>
                         <td>${log.tanggal}</td>
                         <td style="max-width:250px;">${log.keperluan}</td>
                         <td style="color:red; font-weight:bold;">${formatIDR(log.nominal)}</td>
                         <td>
-                            <button class="btn-sm-danger" onclick="hapusPengeluaran(${log.id}, ${log.bahan_id || 'null'}, ${log.qty_beli || 0})">🗑️ Batalkan</button>
+                            <button class="btn-sm-danger" onclick="hapusPengeluaran('${log.id}', '${log.bahan_id}', ${log.qty_beli || 0})">🗑️ Batalkan</button>
                         </td>
                     </tr>
                 `;
@@ -778,55 +745,30 @@
         const ketInput = document.getElementById('belanjaKeterangan');
         if (alokasi !== "bukan_part") {
             ketInput.placeholder = "Keterangan opsional saat restok sparepart";
+            ketInput.required = false;
         } else {
             ketInput.placeholder = "Isi nama alat kerja / keperluan pengeluaran";
             ketInput.required = true;
         }
     }
 
-    function handleBelanja(e) {
+    async function handleBelanja(e) {
         e.preventDefault();
-        
         const b_id = document.getElementById('belanjaBahanId').value;
         const ket = document.getElementById('belanjaKeterangan').value.trim();
         const qty = Number(document.getElementById('belanjaQty').value);
         const nominal = Number(document.getElementById('belanjaNominal').value);
         
-        if (b_id === "bukan_part" && !ket) {
-            alert("Mohon isi kolom Keterangan!");
-            return;
-        }
-        
-        const selesai = db.service.filter(s => s.status === 'Selesai');
-        let totalJasa = selesai.reduce((sum, s) => sum + Number(s.total_jasa || 0), 0);
-        let totalBahanJual = selesai.reduce((sum, s) => sum + Number(s.total_bahan || 0), 0);
-        let totalModalBahan = 0;
-        const selesaiIds = selesai.map(s => s.id);
-        db.detail_bahan_service.forEach(d => {
-            if (selesaiIds.includes(d.service_id)) {
-                totalModalBahan += (Number(d.jumlah) * Number(d.harga_beli_saat_ini || 0));
-            }
-        });
-        let jatahPerusahaan = (totalJasa + (totalBahanJual - totalModalBahan)) * 0.70;
-        let totalPengeluaran = db.pengeluaran_kas.reduce((sum, p) => sum + Number(p.nominal || 0), 0);
-        let saldoDompet = jatahPerusahaan - totalPengeluaran;
-
-        if (nominal > saldoDompet) {
-            alert("Kas Dompet Perusahaan tidak mencukupi untuk belanja!");
-            return;
-        }
-
         let keperluanText = ket;
         let b_id_final = null;
         
         if (b_id !== "bukan_part") {
-            const part = db.bahan.find(b => b.id == b_id);
+            const part = db.bahan.find(b => b.id === b_id);
             keperluanText = `Restok ${qty} Pcs ${part.nama_bahan} ` + (ket ? `(${ket})` : "");
             b_id_final = b_id;
         }
 
         const dataBelanja = {
-            action: "simpan_pengeluaran",
             keperluan: keperluanText,
             nominal: nominal,
             tanggal: getTanggalSekarang(),
@@ -835,42 +777,49 @@
         };
 
         showLoading(true);
-        fetch(webAppUrl, {
-            method: "POST",
-            body: JSON.stringify(dataBelanja)
-        })
-        .then(res => res.json())
-        .then(result => {
-            if (result.result === "success") {
-                document.getElementById('formBelanja').reset();
-                fetchDb();
-            } else {
-                alert("Gagal mencatat kas: " + result.error);
+        try {
+            const docRef = await firestore.collection('pengeluaran_kas').add(dataBelanja);
+            db.pengeluaran_kas.push({ id: docRef.id, ...dataBelanja });
+
+            // Jika beli part, tambah stoknya
+            if (b_id !== "bukan_part") {
+                const part = db.bahan.find(b => b.id === b_id);
+                await firestore.collection('bahan').doc(b_id).update({ stok: Number(part.stok) + qty });
+                part.stok = Number(part.stok) + qty;
             }
-        });
+
+            document.getElementById('formBelanja').reset();
+            renderAllViews();
+        } catch (error) {
+            alert("Gagal mencatat kas: " + error.message);
+        } finally {
+            showLoading(false);
+        }
     }
 
-    function hapusPengeluaran(logId, bahanId, qty) {
+    async function hapusPengeluaran(logId, bahanId, qty) {
         if (!confirm("Apakah Anda yakin ingin membatalkan pengeluaran kas ini?")) return;
-        
         showLoading(true);
-        fetch(webAppUrl, {
-            method: "POST",
-            body: JSON.stringify({
-                action: "hapus_pengeluaran",
-                id: logId,
-                bahan_id: bahanId,
-                qty_beli: qty
-            })
-        })
-        .then(res => res.json())
-        .then(result => {
-            if (result.result === "success") {
-                fetchDb();
-            } else {
-                alert("Gagal membatalkan pengeluaran.");
+        try {
+            await firestore.collection('pengeluaran_kas').doc(logId).delete();
+            db.pengeluaran_kas = db.pengeluaran_kas.filter(p => p.id !== logId);
+
+            // Jika pengeluaran ini untuk beli part, kurangi stoknya (revert)
+            if (bahanId && bahanId !== "null" && qty > 0) {
+                const part = db.bahan.find(b => b.id === bahanId);
+                if (part) {
+                    let sisaStok = Number(part.stok) - qty;
+                    if(sisaStok < 0) sisaStok = 0;
+                    await firestore.collection('bahan').doc(bahanId).update({ stok: sisaStok });
+                    part.stok = sisaStok;
+                }
             }
-        });
+            renderAllViews();
+        } catch (error) {
+            alert("Gagal membatalkan pengeluaran.");
+        } finally {
+            showLoading(false);
+        }
     }
 
     // ==========================================
@@ -879,17 +828,14 @@
     function renderStok() {
         const tblBahan = document.getElementById('tblGudangBahan');
         tblBahan.innerHTML = '';
-        
         db.bahan.forEach(b => {
             const isHabis = Number(b.stok) === 0;
             const styleStok = isHabis ? 'color: red; font-weight: bold;' : '';
-            
             tblBahan.innerHTML += `
                 <tr>
-                    <td>${b.id}</td>
                     <td>
                         <button style="border:none; background:transparent; color:#0066cc; text-decoration:underline; cursor:pointer;" 
-                                onclick="loadKeFormBahan(${b.id}, '${b.nama_bahan}', ${b.stok}, ${b.harga_beli}, ${b.harga_jual})">
+                                onclick="loadKeFormBahan('${b.id}', '${b.nama_bahan}', ${b.stok}, ${b.harga_beli}, ${b.harga_jual})">
                             ${b.nama_bahan}
                         </button>
                     </td>
@@ -897,7 +843,7 @@
                     <td>${formatIDR(b.harga_beli)}</td>
                     <td>${formatIDR(b.harga_jual)}</td>
                     <td>
-                        <button class="btn-sm-danger" onclick="hapusBahanGudang(${b.id})">🗑️ Hapus</button>
+                        <button class="btn-sm-danger" onclick="hapusBahanGudang('${b.id}')">🗑️ Hapus</button>
                     </td>
                 </tr>
             `;
@@ -906,11 +852,7 @@
 
     function autoCalculateMarkup() {
         const h_beli = Number(document.getElementById('bahanHargaBeli').value);
-        if (h_beli > 0) {
-            document.getElementById('bahanHargaJual').value = Math.round(h_beli * 1.5);
-        } else {
-            document.getElementById('bahanHargaJual').value = '';
-        }
+        if (h_beli > 0) document.getElementById('bahanHargaJual').value = Math.round(h_beli * 1.5);
     }
 
     function loadKeFormBahan(id, nama, stok, beli, jual) {
@@ -931,90 +873,85 @@
         document.getElementById('btnBatalEditBahan').classList.add('hidden');
     }
 
-    function handleSimpanBahan(e) {
+    async function handleSimpanBahan(e) {
         e.preventDefault();
-        
+        const b_id = document.getElementById('bahanId').value;
         const dataBahan = {
-            action: "simpan_bahan",
-            id: document.getElementById('bahanId').value || null,
             nama_bahan: document.getElementById('bahanNama').value,
-            stok: document.getElementById('bahanStok').value,
-            harga_beli: document.getElementById('bahanHargaBeli').value,
-            harga_jual: document.getElementById('bahanHargaJual').value
+            stok: Number(document.getElementById('bahanStok').value),
+            harga_beli: Number(document.getElementById('bahanHargaBeli').value),
+            harga_jual: Number(document.getElementById('bahanHargaJual').value)
         };
 
         showLoading(true);
-        fetch(webAppUrl, {
-            method: "POST",
-            body: JSON.stringify(dataBahan)
-        })
-        .then(res => res.json())
-        .then(result => {
-            if (result.result === "success") {
-                resetFormBahan();
-                fetchDb();
+        try {
+            if (b_id) {
+                // Update barang lama
+                await firestore.collection('bahan').doc(b_id).update(dataBahan);
+                const idx = db.bahan.findIndex(b => b.id === b_id);
+                db.bahan[idx] = { id: b_id, ...dataBahan };
             } else {
-                alert("Gagal mendaftarkan suku cadang.");
+                // Tambah barang baru
+                const docRef = await firestore.collection('bahan').add(dataBahan);
+                db.bahan.push({ id: docRef.id, ...dataBahan });
             }
-        });
+            resetFormBahan();
+            renderAllViews();
+        } catch (error) {
+            alert("Gagal mendaftarkan suku cadang.");
+        } finally {
+            showLoading(false);
+        }
     }
 
-    function hapusBahanGudang(id) {
+    async function hapusBahanGudang(id) {
         if (!confirm("Hapus item suku cadang dari gudang?")) return;
-        
         showLoading(true);
-        fetch(webAppUrl, {
-            method: "POST",
-            body: JSON.stringify({ action: "hapus_bahan", id: id })
-        })
-        .then(res => res.json())
-        .then(result => {
-            if (result.result === "success") {
-                fetchDb();
-            } else {
-                alert("Suku cadang gagal dihapus. Pastikan tidak terikat transaksi!");
-                fetchDb();
-            }
-        });
+        try {
+            await firestore.collection('bahan').doc(id).delete();
+            db.bahan = db.bahan.filter(b => b.id !== id);
+            renderAllViews();
+        } catch (error) {
+            alert("Gagal dihapus.");
+        } finally {
+            showLoading(false);
+        }
     }
 
     // ==========================================
     // 4. LOGIKA PENERIMAAN SERVICE BARU
     // ==========================================
-    function handleTerimaService(e) {
+    async function handleTerimaService(e) {
         e.preventDefault();
-        
         const dataService = {
-            action: "tambah_service",
             nama_pelanggan: document.getElementById('servCust').value,
             detail_barang: document.getElementById('servUnit').value,
             keluhan: document.getElementById('servKeluhan').value,
-            tanggal: getTanggalSekarang()
+            tanggal: getTanggalSekarang(),
+            status: "Proses",
+            total_jasa: 0,
+            total_bahan: 0,
+            kategori_jasa: ""
         };
 
         showLoading(true);
-        fetch(webAppUrl, {
-            method: "POST",
-            body: JSON.stringify(dataService)
-        })
-        .then(res => res.json())
-        .then(result => {
-            if (result.result === "success") {
-                alert("Data antrean proyek berhasil disimpan ke Google Sheets! ✨");
-                document.getElementById('formService').reset();
-                fetchDb();
-                switchView('prosesView');
-            } else {
-                alert("Gagal menyimpan unit.");
-            }
-        });
+        try {
+            const docRef = await firestore.collection('service').add(dataService);
+            db.service.push({ id: docRef.id, ...dataService });
+            alert("Data antrean proyek berhasil disimpan! ✨");
+            document.getElementById('formService').reset();
+            renderAllViews();
+            switchView('prosesView');
+        } catch (error) {
+            alert("Gagal menyimpan unit.");
+        } finally {
+            showLoading(false);
+        }
     }
 
-    // ==========================================================
-    // 5. LOGIKA PROSES PENANGANAN & KASIR (UPGRADED DYNAMIC & SAFE)
-    // ==========================================================
-    
-    // Sembunyikan/Tampilkan modul Suku Cadang berdasarkan kategori di Kasir
+    // ==========================================
+    // 5. LOGIKA PROSES PENANGANAN & KASIR 
+    // ==========================================
     function toggleTampilanKategoriKasir() {
         const kategori = document.getElementById('prosesKategori').value;
         const wrapperPart = document.getElementById('wrapperSukuCadang');
@@ -1032,7 +969,6 @@
         }
     }
 
-    // Validasi input Qty di Kasir agar tidak over-stok gudang
     function validasiStokKasir() {
         const b_id = document.getElementById('prosesBahanId').value;
         const inputQty = Number(document.getElementById('prosesBahanQty').value);
@@ -1045,10 +981,10 @@
             return;
         }
 
-        const selectedPart = db.bahan.find(b => b.id == b_id);
+        const selectedPart = db.bahan.find(b => b.id === b_id);
         if (selectedPart && inputQty > Number(selectedPart.stok)) {
             warningElement.style.display = 'block';
-            warningElement.innerText = `⚠️ Qty (${inputQty}) melebihi sisa stok gudang! Maksimum stok saat ini: ${selectedPart.stok} Pcs.`;
+            warningElement.innerText = `⚠️ Qty (${inputQty}) melebihi sisa stok! (Max: ${selectedPart.stok} Pcs)`;
             btnPasang.disabled = true;
         } else {
             warningElement.style.display = 'none';
@@ -1062,18 +998,18 @@
         
         const aktif = db.service.filter(s => s.status === 'Proses');
         aktif.forEach(s => {
-            selectPekerjaan.innerHTML += `<option value="${s.id}">ID: ${s.id} - ${s.nama_pelanggan} (${s.detail_barang})</option>`;
+            selectPekerjaan.innerHTML += `<option value="${s.id}">${s.nama_pelanggan} (${s.detail_barang})</option>`;
         });
 
         const selectBahanProses = document.getElementById('prosesBahanId');
         selectBahanProses.innerHTML = '<option value="">-- Pilih Sparepart --</option>';
         db.bahan.forEach(b => {
             if (b.stok > 0) {
-                selectBahanProses.innerHTML += `<option value="${b.id}">ID: ${b.id} - ${b.nama_bahan} (Stok: ${b.stok})</option>`;
+                selectBahanProses.innerHTML += `<option value="${b.id}">${b.nama_bahan} (Stok: ${b.stok})</option>`;
             }
         });
         
-        document.getElementById('tblTerpasangProses').innerHTML = '<tr><td colspan="4" style="text-align:center; color:gray;">Pilih antrean servis terlebih dahulu.</td></tr>';
+        document.getElementById('tblTerpasangProses').innerHTML = '<tr><td colspan="5" style="text-align:center; color:gray;">Pilih antrean servis terlebih dahulu.</td></tr>';
         toggleTampilanKategoriKasir();
     }
 
@@ -1083,16 +1019,16 @@
         tbl.innerHTML = '';
         
         if (!s_id) {
-            tbl.innerHTML = '<tr><td colspan="4" style="text-align:center; color:gray;">Pilih antrean servis terlebih dahulu.</td></tr>';
+            tbl.innerHTML = '<tr><td colspan="5" style="text-align:center; color:gray;">Pilih antrean servis.</td></tr>';
             return;
         }
 
-        const terpasang = db.detail_bahan_service.filter(d => d.service_id == s_id);
+        const terpasang = db.detail_bahan_service.filter(d => d.service_id === s_id);
         if (terpasang.length === 0) {
-            tbl.innerHTML = '<tr><td colspan="4" style="text-align:center; color:gray;">Belum ada suku cadang terpasang.</td></tr>';
+            tbl.innerHTML = '<tr><td colspan="5" style="text-align:center; color:gray;">Belum ada suku cadang terpasang.</td></tr>';
         } else {
             terpasang.forEach(d => {
-                const b_name = db.bahan.find(b => b.id == d.bahan_id)?.nama_bahan || "Tidak dikenal";
+                const b_name = db.bahan.find(b => b.id === d.bahan_id)?.nama_bahan || "Tidak dikenal";
                 const sub = d.jumlah * d.harga_jual_saat_ini;
                 tbl.innerHTML += `
                     <tr>
@@ -1100,13 +1036,36 @@
                         <td>${d.jumlah} Pcs</td>
                         <td>${formatIDR(d.harga_jual_saat_ini)}</td>
                         <td>${formatIDR(sub)}</td>
+                        <td><button class="btn-sm-danger" onclick="hapusPartTerpasang('${d.id}', '${d.bahan_id}', ${d.jumlah})">Hapus</button></td>
                     </tr>
                 `;
             });
         }
     }
 
-    function pasangSukuCadang() {
+    async function hapusPartTerpasang(detailId, bahanId, qty) {
+        if (!confirm("Batal gunakan part ini dan kembalikan stok?")) return;
+        showLoading(true);
+        try {
+            await firestore.collection('detail_bahan_service').doc(detailId).delete();
+            db.detail_bahan_service = db.detail_bahan_service.filter(d => d.id !== detailId);
+
+            const part = db.bahan.find(b => b.id === bahanId);
+            if (part) {
+                const newStok = Number(part.stok) + qty;
+                await firestore.collection('bahan').doc(bahanId).update({ stok: newStok });
+                part.stok = newStok;
+            }
+            renderStok();
+            loadDetailPekerjaanAktif();
+        } catch(e) {
+            alert("Gagal menghapus part.");
+        } finally {
+            showLoading(false);
+        }
+    }
+
+    async function pasangSukuCadang() {
         const s_id = document.getElementById('prosesServiceId').value;
         const b_id = document.getElementById('prosesBahanId').value;
         const qty = Number(document.getElementById('prosesBahanQty').value);
@@ -1115,39 +1074,43 @@
         if (!b_id) { alert("Pilih suku cadang yang akan digunakan!"); return; }
 
         showLoading(true);
-        fetch(webAppUrl, {
-            method: "POST",
-            body: JSON.stringify({
-                action: "pasang_part",
+        try {
+            const part = db.bahan.find(b => b.id === b_id);
+            const detailBaru = {
                 service_id: s_id,
                 bahan_id: b_id,
-                qty: qty
-            })
-        })
-        .then(res => res.json())
-        .then(result => {
-            if (result.result === "success") {
-                fetchDb();
-                setTimeout(() => {
-                    document.getElementById('prosesServiceId').value = s_id;
-                    loadDetailPekerjaanAktif();
-                }, 1000);
-            } else {
-                alert("Gagal menggunakan suku cadang: " + result.error);
-                fetchDb();
-            }
-        });
+                jumlah: qty,
+                harga_jual_saat_ini: part.harga_jual,
+                harga_beli_saat_ini: part.harga_beli
+            };
+            
+            // Simpan ke Firestore
+            const docRef = await firestore.collection('detail_bahan_service').add(detailBaru);
+            const newStok = Number(part.stok) - qty;
+            await firestore.collection('bahan').doc(b_id).update({ stok: newStok });
+
+            // Update UI Lokal
+            part.stok = newStok;
+            db.detail_bahan_service.push({ id: docRef.id, ...detailBaru });
+            
+            loadDetailPekerjaanAktif();
+            renderStok(); // Update tampilan dropdown part agar stoknya update
+            
+            document.getElementById('prosesBahanId').value = "";
+            document.getElementById('prosesBahanQty').value = 1;
+        } catch (error) {
+            alert("Gagal menggunakan suku cadang.");
+        } finally {
+            showLoading(false);
+        }
     }
 
-    // ==========================================
-    // LOGIKA DIALOG POP-UP BAGI HASIL KASIR (NEW)
-    // ==========================================
     function bukaPopupKonfirmasiLaba() {
         const s_id = document.getElementById('prosesServiceId').value;
         const totalJasa = Number(document.getElementById('prosesJasaNominal').value);
         const kategori = document.getElementById('prosesKategori').value;
 
-        if (!s_id) { alert("Silakan pilih antrean pekerjaan aktif terlebih dahulu!"); return; }
+        if (!s_id) { alert("Pilih antrean pekerjaan!"); return; }
         if (isNaN(totalJasa) || totalJasa < 0) { alert("Nominal Jasa tidak valid!"); return; }
 
         document.getElementById('popKategori').innerText = kategori;
@@ -1157,31 +1120,24 @@
         let totalBahanModal = 0;
 
         if (kategori === "Jasa Servis") {
-            // Tampilkan baris data sparepart
             document.getElementById('rowPopBahan').classList.remove('hidden');
             document.getElementById('rowPopModal').classList.remove('hidden');
 
-            const terpasang = db.detail_bahan_service.filter(d => d.service_id == s_id);
+            const terpasang = db.detail_bahan_service.filter(d => d.service_id === s_id);
             totalBahanJual = terpasang.reduce((sum, d) => sum + (d.jumlah * d.harga_jual_saat_ini), 0);
             totalBahanModal = terpasang.reduce((sum, d) => sum + (d.jumlah * d.harga_beli_saat_ini), 0);
             
             document.getElementById('popBahanJual').innerText = formatIDR(totalBahanJual);
             document.getElementById('popBahanModal').innerText = "- " + formatIDR(totalBahanModal);
         } else {
-            // Sembunyikan baris data sparepart jika codingan
             document.getElementById('rowPopBahan').classList.add('hidden');
             document.getElementById('rowPopModal').classList.add('hidden');
         }
 
-        // Kalkulasi bagi hasil (70% Perusahaan & 30% Gaji Pribadi)
         const labaBersih = totalJasa + (totalBahanJual - totalBahanModal);
-        const jatahPerusahaan = labaBersih * 0.70;
-        const jatahPribadi = labaBersih * 0.30;
-
         document.getElementById('popLabaBersih').innerText = formatIDR(labaBersih);
-        document.getElementById('popJatahPerusahaan').innerText = formatIDR(jatahPerusahaan);
-        document.getElementById('popGajiPribadi').innerText = formatIDR(jatahPribadi);
-
+        document.getElementById('popJatahPerusahaan').innerText = formatIDR(labaBersih * 0.70);
+        document.getElementById('popGajiPribadi').innerText = formatIDR(labaBersih * 0.30);
         document.getElementById('popupKonfirmasiLaba').style.display = 'flex';
     }
 
@@ -1189,38 +1145,45 @@
         document.getElementById('popupKonfirmasiLaba').style.display = 'none';
     }
 
-    function kunciTransaksiKasir() {
+    async function kunciTransaksiKasir() {
         const s_id = document.getElementById('prosesServiceId').value;
         const totalJasa = Number(document.getElementById('prosesJasaNominal').value);
         const kategori = document.getElementById('prosesKategori').value;
 
-        const terpasang = db.detail_bahan_service.filter(d => d.service_id == s_id);
+        const terpasang = db.detail_bahan_service.filter(d => d.service_id === s_id);
         const totalBahan = kategori === "Jasa Servis" ? terpasang.reduce((sum, d) => sum + (d.jumlah * d.harga_jual_saat_ini), 0) : 0;
 
         tutupPopupKonfirmasiLaba();
         showLoading(true);
 
-        fetch(webAppUrl, {
-            method: "POST",
-            body: JSON.stringify({
-                action: "kunci_transaksi",
-                service_id: s_id,
+        try {
+            const updateData = {
+                status: 'Selesai',
                 total_jasa: totalJasa,
                 total_bahan: totalBahan,
-                tanggal: getTanggalSekarang(),
-                kategori_jasa: kategori
-            })
-        })
-        .then(res => res.json())
-        .then(result => {
-            if (result.result === "success") {
-                alert("Transaksi Berhasil Diselesaikan & Laba Pembagian Hasil Berhasil Dialokasikan! 🔒✨");
-                fetchDb();
-                switchView('dashboardView');
-            } else {
-                alert("Gagal mengunci transaksi: " + result.error);
-            }
-        });
+                tanggal_selesai: getTanggalSekarang(),
+                kategori_jasa: kategori,
+                total_bayar: totalJasa + totalBahan
+            };
+
+            await firestore.collection('service').doc(s_id).update(updateData);
+            
+            // Update lokal UI
+            const s_index = db.service.findIndex(s => s.id === s_id);
+            db.service[s_index] = { ...db.service[s_index], ...updateData };
+
+            alert("Transaksi Berhasil Diselesaikan! 🔒✨");
+            renderAllViews();
+            switchView('dashboardView');
+            
+            // Reset form kasir
+            document.getElementById('prosesJasaNominal').value = 0;
+            document.getElementById('prosesServiceId').value = "";
+        } catch (error) {
+            alert("Gagal mengunci transaksi.");
+        } finally {
+            showLoading(false);
+        }
     }
 
     // ==========================================
@@ -1229,41 +1192,47 @@
     function renderHistori() {
         const selectHistori = document.getElementById('historiServiceId');
         selectHistori.innerHTML = '<option value="">-- Pilih Nota Riwayat Transaksi --</option>';
-        
         const selesai = db.service.filter(s => s.status === 'Selesai');
         selesai.forEach(s => {
-            selectHistori.innerHTML += `<option value="${s.id}">ID: ${s.id} - ${s.nama_pelanggan} (Total: ${formatIDR(s.total_bayar)})</option>`;
+            selectHistori.innerHTML += `<option value="${s.id}">${s.nama_pelanggan} - ${s.detail_barang} (${formatIDR(s.total_bayar)})</option>`;
         });
     }
 
-    function hapusNotaHistori() {
+    async function hapusNotaHistori() {
         const s_id = document.getElementById('historiServiceId').value;
         const confirmCheck = document.getElementById('chkConfirmHapus').checked;
 
         if (!s_id) { alert("Pilih nota transaksi terlebih dahulu!"); return; }
         if (!confirmCheck) { alert("Harap centang persetujuan penghapusan!"); return; }
-
         if (!confirm("Tindakan ini akan menghapus permanen nota dan otomatis mengembalikan stok ke gudang. Lanjutkan?")) return;
 
         showLoading(true);
-        fetch(webAppUrl, {
-            method: "POST",
-            body: JSON.stringify({
-                action: "hapus_transaksi_histori",
-                service_id: s_id
-            })
-        })
-        .then(res => res.json())
-        .then(result => {
-            if (result.result === "success") {
-                alert("Nota transaksi dihapus & stok telah dikembalikan! ✨");
-                document.getElementById('chkConfirmHapus').checked = false;
-                fetchDb();
-                switchView('dashboardView');
-            } else {
-                alert("Gagal menghapus transaksi.");
+        try {
+            // Kembalikan Stok & Hapus Data Part Terpasang
+            const partsUsed = db.detail_bahan_service.filter(d => d.service_id === s_id);
+            for (let d of partsUsed) {
+                const part = db.bahan.find(b => b.id === d.bahan_id);
+                if (part) {
+                    await firestore.collection('bahan').doc(d.bahan_id).update({ stok: Number(part.stok) + Number(d.jumlah) });
+                    part.stok = Number(part.stok) + Number(d.jumlah); // Update UI
+                }
+                await firestore.collection('detail_bahan_service').doc(d.id).delete();
             }
-        });
+            db.detail_bahan_service = db.detail_bahan_service.filter(d => d.service_id !== s_id);
+
+            // Hapus Nota Service
+            await firestore.collection('service').doc(s_id).delete();
+            db.service = db.service.filter(s => s.id !== s_id);
+
+            alert("Nota transaksi dihapus & stok telah dikembalikan! ✨");
+            document.getElementById('chkConfirmHapus').checked = false;
+            renderAllViews();
+            switchView('dashboardView');
+        } catch (error) {
+            alert("Gagal menghapus transaksi.");
+        } finally {
+            showLoading(false);
+        }
     }
 
     // ==========================================
@@ -1282,11 +1251,11 @@
     }
 
     function generateNotaTemplate(s_id, isDraft) {
-        const s_data = db.service.find(s => s.id == s_id);
+        const s_data = db.service.find(s => s.id === s_id);
         if (!s_data) return;
 
-        const detailPart = db.detail_bahan_service.filter(d => d.service_id == s_id);
-        const tglCetak = isDraft ? getTanggalSekarang() : s_data.tanggal;
+        const detailPart = db.detail_bahan_service.filter(d => d.service_id === s_id);
+        const tglCetak = isDraft ? getTanggalSekarang() : (s_data.tanggal_selesai || s_data.tanggal);
         const biayaJasa = isDraft ? Number(document.getElementById('prosesJasaNominal').value) : Number(s_data.total_jasa);
         const kategoriJasa = isDraft ? document.getElementById('prosesKategori').value : s_data.kategori_jasa;
 
@@ -1296,7 +1265,7 @@
 
         if (kategoriJasa !== "Jasa Pembuatan Codingan") {
             detailPart.forEach(d => {
-                const b_name = db.bahan.find(b => b.id == d.bahan_id)?.nama_bahan || "Tidak dikenal";
+                const b_name = db.bahan.find(b => b.id === d.bahan_id)?.nama_bahan || "Tidak dikenal";
                 const sub = d.jumlah * d.harga_jual_saat_ini;
                 totalBahan += sub;
                 partRows += `
@@ -1328,7 +1297,7 @@
         printWindow.document.write(`
             <html>
             <head>
-                <title>${notaTitle} #${s_id}</title>
+                <title>${notaTitle}</title>
                 <style>
                     body { font-family: 'Helvetica', Arial, sans-serif; padding: 40px; color: #333; }
                     .header { display: flex; justify-content: space-between; border-bottom: 3px solid #FF69B4; padding-bottom: 20px; }
@@ -1356,7 +1325,6 @@
                 
                 <div class="meta-info">
                     <div>
-                        <strong>No. Nota:</strong> #${s_id} ${isDraft ? '(DRAFT)' : ''}<br>
                         <strong>Klien:</strong> ${s_data.nama_pelanggan}
                     </div>
                     <div style="text-align: right;">
@@ -1395,9 +1363,7 @@
                     </div>
                 </div>
                 
-                <script>
-                    window.onload = function() { window.print(); }
-                <\/script>
+                <script>window.onload = function() { window.print(); }<\/script>
             </body>
             </html>
         `);
